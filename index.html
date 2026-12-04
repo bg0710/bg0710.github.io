@@ -102,12 +102,13 @@
         </ul>
       </li>
       <li>
-        <span class="ptitle">Three-VSC Islanded Microgrid with P–f / Q–V Droop Control</span><br>
+        <span class="ptitle">Three-VSC Islanded Microgrid: Droop and Distributed Secondary Control</span><br>
         <span class="ptools">MATLAB, Simulink, Simscape Electrical, Droop Control</span>
         <ul>
           <li>Switched 10-kHz VSCs with cascaded dq voltage/current PI control, designed by pole–zero cancellation and a 50° phase-margin voltage loop.</li>
           <li>Three VSCs with decentralised P–f and Q–V droop share a 6.3 kW + 1 kVAr load step (0.2–0.6 s) equally in active power; reactive sharing depends on line impedance.</li>
           <li>Scripted droop-gain sweep (10 runs): well damped for m<sub>p</sub> = 5–7×10⁻⁵, unstable from m<sub>p</sub> ≈ 9×10⁻⁵.</li>
+          <li>Consensus-based distributed secondary control (no central controller): restores 50.000 Hz and the 311 V average voltage while sharing both P and Q equally (≈ 8.05 kW and ≈ 850 VAr per inverter).</li>
         </ul>
         <div class="plinks"><a href="projects/three-vsc.html">[Details]</a><a href="https://github.com/bg0710/Three-VSC-Microgrid-Droop-Control" target="_blank" rel="noopener">[Code]</a></div>
       </li>
