@@ -79,7 +79,7 @@
   <div class="wrap">
     <div class="crumb"><a href="../index.html">Home</a> › <a href="../index.html#projects">Projects</a> › Three-VSC microgrid</div>
     <h1>Three-VSC Islanded Microgrid with P–f / Q–V Droop Control</h1>
-    <p class="meta">Bhargab Gogoi · Microgrid Dynamics and Control Lab (EE 36009), Experiments 1–3 · M.Tech (Smart Electric Grid), NIT Warangal · 2026<br>
+    <p class="meta">Bhargab Gogoi · M.Tech (Smart Electric Grid), NIT Warangal · 2026<br>
       MATLAB · Simulink · Simscape Electrical (Specialized Power Systems)</p>
     <div class="actions">
       <a class="solid" href="https://github.com/bg0710/Three-VSC-Microgrid-Droop-Control" target="_blank" rel="noopener">Code on GitHub</a>
@@ -111,7 +111,7 @@
       <div><b>≈ 6 → 8 kW</b><span>active power per VSC before and during the step, shared equally</span></div>
       <div><b>m<sub>p</sub> ≈ 8–9×10⁻⁵</b><span>droop-gain range where the microgrid loses stability</span></div>
     </div>
-    <p>An islanded AC microgrid has no stiff grid to set its voltage and frequency, so the inverters must do it themselves and still share the load between them. This project builds such a microgrid in three steps. First a single inverter with cascaded dq voltage and current control (Experiment 1). Then three of these inverters in parallel with P–f and Q–V droop control, tested with a load step (Experiment 2). Finally, a scripted sweep of the droop gains to find where the system stops being stable (Experiment 3).</p>
+    <p>An islanded AC microgrid has no stiff grid to set its voltage and frequency, so the inverters must do it themselves and still share the load between them. This project builds such a microgrid in three stages. First a single inverter with cascaded dq voltage and current control. Then three of these inverters in parallel with P–f and Q–V droop control, tested with a load step. Finally, a scripted sweep of the droop gains to find where the system stops being stable.</p>
     <p>Each inverter is a switched two-level IGBT bridge at 10 kHz with an LC filter and coupling inductor, simulated in Simscape Electrical with a 1-µs discrete step. These are switching models, not averaged ones.</p>
   </section>
 
@@ -139,7 +139,7 @@
   </section>
 
   <section id="inner">
-    <h2><span class="stage">Exp. 1</span>Inner Voltage and Current Control</h2>
+    <h2><span class="stage">Stage 1</span>Inner Voltage and Current Control</h2>
     <p>Each VSC regulates its filter-capacitor voltage in the synchronous dq frame. An outer PI voltage loop produces the inductor-current references, and an inner PI current loop produces the modulation signals m<sub>d</sub>, m<sub>q</sub> (scaled by 2/V<sub>dc</sub>). Both loops use cross-coupling (ωL<sub>f</sub>, ωC<sub>f</sub>) and feed-forward terms so the d and q axes can be tuned separately.</p>
     <figure>
       <img src="img/three-vsc/vsc.png" alt="VSC subsystem with power stage and dq control" loading="lazy">
@@ -165,7 +165,7 @@
   </section>
 
   <section id="droop">
-    <h2><span class="stage">Exp. 2</span>P–f and Q–V Droop Control</h2>
+    <h2><span class="stage">Stage 2</span>P–f and Q–V Droop Control</h2>
     <p>Each VSC measures its own active and reactive power in the dq frame, low-pass filters them (corner 4π rad/s = 2 Hz), and lowers its frequency and voltage references in proportion:</p>
     <p class="eq">P = <sup>3</sup>⁄<sub>2</sub>(v<sub>od</sub>i<sub>od</sub> + v<sub>oq</sub>i<sub>oq</sub>), &nbsp; Q = <sup>3</sup>⁄<sub>2</sub>(v<sub>oq</sub>i<sub>od</sub> − v<sub>od</sub>i<sub>oq</sub>)<br>
     ω<sub>i</sub> = ω<sub>0</sub> − m<sub>p</sub>P<sub>i</sub>, &nbsp;&nbsp; V<sub>i</sub> = V<sub>0</sub> − n<sub>q</sub>Q<sub>i</sub></p>
@@ -197,7 +197,7 @@
   </section>
 
   <section id="gains">
-    <h2><span class="stage">Exp. 3</span>Droop-Gain Stability Study</h2>
+    <h2><span class="stage">Stage 3</span>Droop-Gain Stability Study</h2>
     <p>A MATLAB script runs the model ten times, logs f, P, V and Q of all three units through To Workspace blocks, and raises the gains after each run: m<sub>p</sub> from 3×10⁻⁵ in steps of 10⁻⁵ and n<sub>q</sub> from 10⁻³ in steps of 10⁻³.</p>
     <div class="scroll">
     <table>
