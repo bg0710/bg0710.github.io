@@ -102,13 +102,14 @@
         </ul>
       </li>
       <li>
-        <span class="ptitle">Three-VSC Microgrid with Droop-Based Power Control</span><br>
-        <span class="ptools">MATLAB, Simulink, VSC, Droop Control, LCL Filter</span>
+        <span class="ptitle">Three-VSC Islanded Microgrid with P–f / Q–V Droop Control</span><br>
+        <span class="ptools">MGDC Lab, Experiments 1–3 · MATLAB, Simulink, Simscape Electrical</span>
         <ul>
-          <li>Three-VSC microgrid with converter control, LCL filtering and grid-connected operation.</li>
-          <li>P–ω and Q–V droop control for active and reactive power sharing among parallel converters; response evaluated for a 6.3 kW + 1 kVAr load step at 0.4 s.</li>
+          <li>Switched 10-kHz VSCs with cascaded dq voltage/current PI control, designed by pole–zero cancellation and a 50° phase-margin voltage loop.</li>
+          <li>Three VSCs with decentralised P–f and Q–V droop share a 6.3 kW + 1 kVAr load step (0.2–0.6 s) equally in active power; reactive sharing depends on line impedance.</li>
+          <li>Scripted droop-gain sweep (10 runs): well damped for m<sub>p</sub> = 5–7×10⁻⁵, unstable from m<sub>p</sub> ≈ 9×10⁻⁵.</li>
         </ul>
-        <div class="plinks"><a href="https://github.com/bg0710/Three-VSC-Microgrid-Droop-Control" target="_blank" rel="noopener">[Code]</a></div>
+        <div class="plinks"><a href="projects/three-vsc.html">[Details]</a><a href="https://github.com/bg0710/Three-VSC-Microgrid-Droop-Control" target="_blank" rel="noopener">[Code]</a></div>
       </li>
       <li>
         <span class="ptitle">PV System with Incremental Conductance MPPT and Grid Integration</span><br>
