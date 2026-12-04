@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PV–BESS Small-Signal Stability (GFM/GFL) | Bhargab Gogoi</title>
+<meta name="description" content="Small-signal stability of PV–BESS microgrids with grid-forming and grid-following inverters — state-space model, Simscape validation and stability boundary map.">
+<style>
+  :root{ color-scheme: light; --ink:#222; --muted:#555; --rule:#d0d0d0; --navy:#1f3b63; --light:#f3f5f8; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:50px}
+  body{margin:0; background:#fff; color:var(--ink); font:15.5px/1.65 Arial, Helvetica, sans-serif}
+  a{color:var(--navy)} a:hover{text-decoration:none}
+  .wrap{max-width:980px; margin:0 auto; padding:0 24px}
+
+  .strip{background:var(--navy); color:#fff; font-size:13px}
+  .strip .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 20px; padding-top:7px; padding-bottom:7px}
+  .strip a{color:#fff; text-decoration:none} .strip a:hover{text-decoration:underline}
+
+  header{padding:28px 0 18px; border-bottom:1px solid var(--rule)}
+  .crumb{font-size:13px; color:var(--muted); margin-bottom:10px}
+  h1{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:30px; line-height:1.25; margin:0 0 10px; color:var(--navy)}
+  .meta{color:var(--muted); margin:0 0 14px}
+  .actions a{display:inline-block; margin:0 8px 8px 0; padding:6px 14px; border:1px solid var(--navy); font-size:14px; text-decoration:none}
+  .actions a.solid{background:var(--navy); color:#fff}
+  .actions a:hover{background:var(--light)} .actions a.solid:hover{background:#2b4f82}
+
+  nav{position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--rule)}
+  nav .wrap{display:flex; flex-wrap:wrap}
+  nav a{padding:9px 11px; font-size:14px; text-decoration:none; color:var(--ink)}
+  nav a:hover{background:var(--light); color:var(--navy)}
+
+  section{padding:24px 0 6px}
+  h2{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:22px; color:var(--navy);
+     margin:0 0 12px; padding-bottom:6px; border-bottom:1px solid var(--rule)}
+  h3{font-size:16px; margin:18px 0 6px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px} li{margin:4px 0}
+
+  .keys{display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--rule); margin:4px 0 14px}
+  .keys div{padding:12px 14px; border-right:1px solid var(--rule)}
+  .keys div:last-child{border-right:0}
+  .keys b{display:block; font-family:Georgia, serif; font-weight:normal; font-size:24px; color:var(--navy); line-height:1.2}
+  .keys span{font-size:13px; color:var(--muted)}
+
+  figure{margin:16px 0 20px; text-align:center}
+  figure img{max-width:100%; height:auto; border:1px solid var(--rule); cursor:zoom-in}
+  figcaption{font-size:13.5px; color:var(--muted); margin-top:6px; text-align:left}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+  .two figure{margin:8px 0}
+
+  table{width:100%; border-collapse:collapse; margin:4px 0 14px; font-size:14px}
+  th,td{border:1px solid var(--rule); padding:7px 9px; text-align:left; vertical-align:top}
+  th{background:var(--light)}
+  td.n{text-align:right; white-space:nowrap}
+  .scroll{overflow-x:auto}
+  .note{background:var(--light); border-left:3px solid var(--navy); padding:10px 14px; font-size:14.5px; margin:8px 0 14px}
+  ol.refs{font-size:13.5px; color:var(--muted)} ol.refs li{margin:3px 0}
+
+  /* image zoom */
+  #zoom{position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; z-index:20; cursor:zoom-out; padding:20px}
+  #zoom img{max-width:100%; max-height:100%; background:#fff}
+  #zoom.on{display:flex}
+
+  footer{margin-top:30px; border-top:2px solid var(--navy); background:var(--light); font-size:14px}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:18px; padding-bottom:22px}
+
+  @media (max-width:700px){
+    .keys{grid-template-columns:1fr 1fr} .keys div:nth-child(2){border-right:0}
+    .keys div:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+    .two{grid-template-columns:1fr}
+    h1{font-size:25px}
+    nav{position:static}
+  }
+</style>
+</head>
+<body>
+
+<div class="strip">
+  <div class="wrap">
+    <a href="../index.html">← Bhargab Gogoi · Home</a>
+    <a href="../index.html#projects">All projects</a>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Home</a> › <a href="../index.html#projects">Projects</a> › PV–BESS stability</div>
+    <h1>Small-Signal Stability of PV–BESS Microgrids with Grid-Forming / Grid-Following Inverters</h1>
+    <p class="meta">Bhargab Gogoi · Term paper, <em>Microgrid Dynamics and Control</em> · M.Tech (Smart Electric Grid), NIT Warangal · 2026<br>
+      MATLAB · Simulink · Simscape Electrical (Specialized Power Systems)</p>
+    <div class="actions">
+     
+      <a class="solid" href="https://github.com/bg0710/pv-bess-gfm-gfl-stability" target="_blank" rel="noopener">Code on GitHub</a>
+      <a href="#map">Stability map</a>
+      <a href="#guidelines">Design guidelines</a>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#systems">Test systems</a>
+    <a href="#model">Model</a>
+    <a href="#methods">Methods</a>
+    <a href="#validation">Validation</a>
+    <a href="#results">Results</a>
+    <a href="#guidelines">Guidelines</a>
+    <a href="#limits">Limitations</a>
+    <a href="#refs">References</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <div class="keys">
+      <div><b>7.69 Hz</b><span>benchmark droop mode reproduced (Pogaku et al. report ≈ 7.2 Hz)</span></div>
+      <div><b>SCR 8.6</b><span>true GFL weak-grid limit; the virtual-resistor model wrongly gives SCR 5</span></div>
+      <div><b>SCR 1.5</b><span>hybrid plant stable with a GFM BESS of only 10% of plant rating (20-Hz PLL)</span></div>
+      <div><b>12 / 12</b><span>cases where the generalized Nyquist criterion matches the eigenvalue count</span></div>
+    </div>
+    <p>PV generation and battery storage connect to the grid through power-electronic converters, so their dynamic behaviour is set by the inverter controls rather than by rotating machines. This study asks a practical question: <strong>for a PV–BESS plant, when should the inverters run grid-following (GFL), grid-forming (GFM), or as a hybrid</strong> (BESS grid-forming, PV grid-following), and how does the answer change with grid strength, PV share and controller tuning?</p>
+    <p>I built a unified averaged state-space model of GFM and GFL inverters with LCL filters and an RL network, and analysed it with eigenvalues, participation factors, parameter sweeps and dq-impedance analysis (generalized Nyquist criterion). The model was checked against a published benchmark and against an independent three-phase circuit in Simscape Electrical.</p>
+    <h3>Contributions</h3>
+    <ol>
+      <li>A unified averaged state-space model of heterogeneous GFM/GFL PV–BESS inverters for islanded and grid-tied operation, with the generalized Nyquist criterion matching the eigenvalue count in every tested case.</li>
+      <li>An independent validation with a three-phase Simscape circuit, which also shows that the large virtual bus resistor used in the classic benchmark model hides GFL weak-grid instability.</li>
+      <li>A sensitivity study of the critical mode, λ = f(H, D, f<sub>PLL</sub>, P<sub>BESS</sub>), at the stability limit of a hybrid PV–BESS plant.</li>
+      <li>A stability boundary map giving the best operating mode of the plant over SCR and PV share, with design guidelines.</li>
+    </ol>
+  </section>
+
+  <section id="systems">
+    <h2>Test Systems</h2>
+    <p>Three test systems are built from the same component models: (a) an islanded three-bus microgrid with the topology of Pogaku et al., where unit 1 is a GFM BESS and units 2–3 are GFL PV (Case A), with one or both swapped to GFM in Cases B and C; (b) a single 10-kVA inverter exporting 8 kW to an infinite bus through an impedance with X/R = 10; (c) a 20-kVA grid-tied PV–BESS plant with PV share <em>s</em>, run all-GFL, hybrid or all-GFM.</p>
+    <figure>
+      <img src="img/pv-bess/fig01.png" alt="Three test systems: islanded three-bus microgrid, single inverter on infinite bus, grid-tied PV-BESS plant" loading="lazy">
+      <figcaption><b>Fig. 1.</b> Test systems. Shaded boxes are PV (GFL) units, white boxes are BESS (GFM) units.</figcaption>
+    </figure>
+  </section>
+
+  <section id="model">
+    <h2>Inverter Models</h2>
+    <p>Each inverter is modelled in its own rotating dq frame. The <strong>GFM (BESS)</strong> unit uses filtered P–ω and Q–V droop with cascaded PI voltage and current loops — 13 states per unit. Eliminating the power filter shows that this droop is equivalent to a virtual synchronous generator with inertia H ≈ 5.3 s and damping D ≈ 334 pu, so sweeps of H and D are sweeps of the droop gain and filter. The <strong>GFL (PV)</strong> unit uses a synchronous-reference-frame PLL, PI power loops and a current loop with capacitor-voltage feed-forward — 14 states per unit.</p>
+    <p>Bus voltages are obtained from a small shunt capacitance (1 µF, representing cable capacitance) instead of the 1-kΩ virtual resistor of the original benchmark; the reason is shown under <a href="#vr">Validation</a>.</p>
+    <figure>
+      <img src="img/pv-bess/fig02.png" alt="GFM droop/VSG control and GFL PLL-based control block diagrams" loading="lazy">
+      <figcaption><b>Fig. 2.</b> Control structures: (a) GFM droop/VSG control with cascaded voltage and current loops; (b) GFL control with SRF-PLL, power loops and current loop with voltage feed-forward.</figcaption>
+    </figure>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Group</th><th>Parameter</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>System</td><td>V<sub>LL</sub>, f</td><td>380 V, 50 Hz (10-kVA base)</td></tr>
+        <tr><td>LCL filter</td><td>L<sub>f</sub>, r<sub>f</sub> / C<sub>f</sub> / L<sub>c</sub>, r<sub>c</sub></td><td>1.35 mH, 0.1 Ω / 50 µF / 0.35 mH, 0.03 Ω</td></tr>
+        <tr><td>GFM droop</td><td>m<sub>p</sub>, n<sub>q</sub>, ω<sub>c</sub></td><td>9.4×10⁻⁵ rad/(s·W), 1.3×10⁻³ V/var, 31.41 rad/s</td></tr>
+        <tr><td>VSG equivalent</td><td>H, D</td><td>5.3 s, 334 pu</td></tr>
+        <tr><td>Voltage / current loop</td><td>K<sub>pv</sub>, K<sub>iv</sub>, F / K<sub>pc</sub>, K<sub>ic</sub></td><td>0.05, 390, 0.75 / 10.5, 16 000</td></tr>
+        <tr><td>GFL PLL</td><td>f<sub>PLL</sub>, ζ</td><td>20 Hz, 0.707</td></tr>
+        <tr><td>GFL power loops</td><td>K<sub>p</sub>, K<sub>i</sub></td><td>10⁻³ A/W, 0.05 A/(W·s)</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="methods">
+    <h2>Analysis Methods</h2>
+    <ul>
+      <li><strong>Linearisation and eigenvalues:</strong> the equilibrium is found by a stiff time-domain simulation from flat start, refined with damped Newton iterations; the state matrix A = ∂f/∂x is computed by central differences. Stability margin = largest real part of the eigenvalues, max σ.</li>
+      <li><strong>Participation factors</strong> from right and left eigenvectors, to attribute each mode to a controller or network element.</li>
+      <li><strong>Parameter sweeps</strong> with continuation: each point starts from the previous solution, with step halving when Newton fails, so the analysis can follow the equilibrium across the stability boundary.</li>
+      <li><strong>dq impedance and generalized Nyquist criterion</strong> for the single-inverter system: Z = P − N from the eigenloci of det(I − Y·Z<sub>e</sub>), swept to 100 kHz.</li>
+    </ul>
+  </section>
+
+  <section id="validation">
+    <h2>Model Validation</h2>
+    <h3>1. Benchmark</h3>
+    <p>With all three units grid-forming, the least-damped mode is a droop mode at <strong>7.69 Hz, ζ = 0.184</strong>, carried by δ₂, P₂ and P₁. Pogaku et al. report a poorly damped mode near 7.2 Hz in the same topology, in both model and experiment; the small difference comes from load values that are not fully specified in the original paper.</p>
+
+    <h3>2. Linear vs nonlinear response</h3>
+    <div class="two">
+      <figure>
+        <img src="img/pv-bess/fig03.png" alt="Load step response nonlinear vs linear" loading="lazy">
+        <figcaption><b>Fig. 3.</b> +5% load step at bus 1 (Case A): nonlinear and linearised models agree within 11.5 W (≈ 4% of the change).</figcaption>
+      </figure>
+      <div>
+        <p>BESS power settles 261.4 W higher in the nonlinear model and 249 W in the linear model. A separate Simulink implementation of the same equations, with a different solver, gives the same 261 W. A 50% step gives a 30% error, as expected for a model linearised at one operating point.</p>
+      </div>
+    </div>
+
+    <h3>3. Independent circuit validation in Simscape</h3>
+    <p>The single GFL inverter was built as a three-phase circuit in Simscape Electrical, so the filter, network and grid are solved by the circuit simulator rather than by my own equations. Three controlled voltage sources represent the averaged inverter; the controller runs in a MATLAB Function block with its eight states held by an Integrator. A breaker opens at t = 1.2 s to weaken the grid from SCR 20 to SCR 10 or SCR 6.</p>
+    <figure>
+      <img src="img/pv-bess/fig04.png" alt="Block diagram of the Simscape validation circuit" loading="lazy">
+      <figcaption><b>Fig. 4.</b> Simscape validation circuit: power path from controlled voltage sources through L<sub>f</sub>, C<sub>f</sub>, L<sub>c</sub> to the grid, with the breaker and Z<sub>extra</sub> in parallel; control path through the MATLAB Function block and Integrator.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/pv-bess/simulink_model.png" alt="Screenshot of the Simulink model" loading="lazy">
+      <figcaption>The model in Simulink (R2025a).</figcaption>
+    </figure>
+    <div class="two">
+      <figure>
+        <img src="img/pv-bess/fig05.png" alt="Simscape results at SCR 10 and SCR 6" loading="lazy">
+        <figcaption><b>Fig. 5.</b> After the grid is weakened at 1.2 s: to SCR 10 the disturbance decays (top); to SCR 6 the oscillation grows (bottom).</figcaption>
+      </figure>
+      <div>
+        <div class="scroll">
+        <table>
+          <thead><tr><th>Grid after step</th><th>Eigenvalue model</th><th>Circuit σ</th></tr></thead>
+          <tbody>
+            <tr><td>SCR 10</td><td>−1.86 s⁻¹ at 262 Hz</td><td class="n">−1.9 s⁻¹</td></tr>
+            <tr><td>SCR 6</td><td>+5.1 s⁻¹ at 192 Hz</td><td class="n">+6.2 s⁻¹</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The circuit decays at the predicted rate at SCR 10 and grows about 20% faster than predicted at SCR 6 (the oscillation is no longer small after 1.5 s). The two cases bracket the predicted limit of SCR ≈ 8.6.</p>
+      </div>
+    </div>
+
+    <h3 id="vr">4. Finding: the virtual bus resistor hides instability</h3>
+    <div class="note">The first version of the model used the 1-kΩ virtual bus resistor of the classic benchmark and predicted the GFL inverter stable down to <b>SCR 5</b> — which disagreed with the three-phase simulation. The resistor adds artificial damping to the weak-grid PLL–current-loop mode (raising it to 10 kΩ moves σ at SCR 7 from −6.2 to +1.9 s⁻¹). Replacing it with a physical bus capacitance removes the bias, and the model then agrees with the circuit: the real limit is <b>SCR ≈ 8.6</b>.</div>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+
+    <h3>Islanded PV–BESS microgrid</h3>
+    <p>With one GFM BESS and two GFL PV units (Case A) the microgrid is well damped: every mode below 300 Hz has ζ ≥ 0.69, apart from two inner-loop modes at 309 and 370 Hz that couple the BESS voltage loop with the far PV unit's filter — a GFM–GFL interaction. Using a single GFM unit removes the poorly damped inter-unit droop oscillation: the least-damped mode moves from 7.7 Hz, ζ = 0.18 (all GFM) to 2.2 Hz, ζ = 0.85 (Case A).</p>
+    <div class="two">
+      <figure>
+        <img src="img/pv-bess/fig06.png" alt="Participation factors heat map" loading="lazy">
+        <figcaption><b>Fig. 6.</b> Participation factors of the ten least-damped modes of Case A.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/pv-bess/fig07.png" alt="Dominant modes of three control configurations" loading="lazy">
+        <figcaption><b>Fig. 7.</b> Dominant modes for configurations A (GFM+GFL+GFL), B (GFM+GFL+GFM) and C (all GFM).</figcaption>
+      </figure>
+      <figure>
+        <img src="img/pv-bess/fig08.png" alt="Root locus for droop gain" loading="lazy">
+        <figcaption><b>Fig. 8.</b> Case B: raising the droop gain m<sub>p</sub> drives the droop mode unstable at m<sub>p</sub> ≈ 7.3×10⁻⁴ rad/(s·W) — a loss of virtual inertia and damping between two GFM units.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/pv-bess/fig09.png" alt="Eigenvalues vs PLL bandwidth on weak feeder" loading="lazy">
+        <figcaption><b>Fig. 9.</b> Case A on a weak (20× longer) feeder: PLL-mode damping falls from ζ = 0.50 at 20 Hz to 0.13 at 175 Hz.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Grid strength and impedance analysis</h3>
+    <div class="two">
+      <figure>
+        <img src="img/pv-bess/fig10.png" alt="Max real part of eigenvalues vs SCR" loading="lazy">
+        <figcaption><b>Fig. 10.</b> Single 10-kVA inverter vs SCR: GFL with/without voltage feed-forward, and droop GFM.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/pv-bess/fig11.png" alt="Nyquist eigenloci near minus one" loading="lazy">
+        <figcaption><b>Fig. 11.</b> Eigenloci near −1: SCR 8 encircles −1 (unstable), SCR 9 does not.</figcaption>
+      </figure>
+    </div>
+    <ul>
+      <li><strong>GFL</strong> with voltage feed-forward is unstable below SCR ≈ 8.6 through a 230–250 Hz PLL–current-loop–grid interaction; without feed-forward the limit falls to SCR ≈ 3.1.</li>
+      <li><strong>GFM</strong> is stable from SCR 1.5 to 80 and goes unstable on a very stiff grid (SCR ≥ 100) through a 29-Hz power-loop mode — the GFM/GFL duality.</li>
+      <li>The dq admittance shows why: the GFL inverter has a <strong>negative resistance</strong> (Re(−Y<sub>qq</sub>) &lt; 0) from 1 to ~250 Hz, while the GFM inverter is passive above ~50 Hz — so a GFM unit adds damping exactly in the band where GFL instabilities occur.</li>
+    </ul>
+
+    <h3>Sensitivity at the stability limit</h3>
+    <p>At the hybrid plant's stability limit (SCR 8, 90% PV, 50-Hz PLL), the critical mode is a 268-Hz PLL–current-loop interaction.</p>
+    <figure>
+      <img src="img/pv-bess/fig12.png" alt="Sensitivity to H, D, PLL bandwidth and BESS power" loading="lazy">
+      <figcaption><b>Fig. 12.</b> Largest real part vs virtual inertia H, damping D, PLL bandwidth and BESS power.</figcaption>
+    </figure>
+    <ul>
+      <li><strong>PLL bandwidth</strong> is the strongest single parameter: 10–20 Hz gives σ ≈ −15 s⁻¹; the plant goes unstable above ~52 Hz.</li>
+      <li><strong>Inertia H</strong>: unstable below ~4.7 s; best margin near 10 s.</li>
+      <li><strong>Damping D</strong>: unstable above ~380 pu; best at 100–200 pu. Too little H or too much D both mean a fast power filter.</li>
+      <li><strong>BESS dispatch</strong> barely matters (σ from −1.19 to −1.27 s⁻¹ over 0–1.6 kW) — its control mode and tuning do.</li>
+    </ul>
+
+    <h3 id="map">Stability boundary map</h3>
+    <figure>
+      <img src="img/pv-bess/fig13.png" alt="Stability boundary map of best operating mode over SCR and PV share" loading="lazy">
+      <figcaption><b>Fig. 13.</b> Operating mode with the largest stability margin over SCR and PV share, for f<sub>PLL</sub> = 20 Hz (left) and 50 Hz (right); × marks points where all-GFL is unstable.</figcaption>
+    </figure>
+    <ol>
+      <li><strong>Strong grid → all-GFL:</strong> from SCR 20 (20-Hz PLL) or SCR 30 (50-Hz PLL) upward, all-GFL has the largest margin; grid-forming adds nothing.</li>
+      <li><strong>Weak grid → hybrid:</strong> below that, the hybrid plant is best, and it is required where all-GFL is unstable (SCR ≤ 6 with a 20-Hz PLL, SCR ≤ 10 with 50 Hz). It stays stable from SCR 1.5 to 50 for PV shares up to 75%.</li>
+      <li><strong>90% PV with a fast PLL → all-GFM:</strong> a 2-kVA GFM battery cannot stabilise 18 kVA of fast GFL PV for SCR ≤ 6; all-GFM is best up to SCR 10, or the PV PLL should be slowed to ≤ 40 Hz.</li>
+    </ol>
+  </section>
+
+  <section id="guidelines">
+    <h2>Design Guidelines</h2>
+    <ol>
+      <li>In strong grids (SCR above ~20, or ~30 with a fast PLL), run all units grid-following.</li>
+      <li>In weak grids, run the BESS grid-forming; with a 20-Hz PV PLL, a BESS of 10% of plant rating stabilises the plant down to SCR 1.5 in this model.</li>
+      <li>Keep the PV PLL slow in weak grids — at the limit, 10–20 Hz gave about ten times the margin of 50 Hz.</li>
+      <li>Tune GFM inertia and damping together (here H ≈ 5–10 s, D ≈ 100–200 pu).</li>
+      <li>Avoid several GFM units with high droop gain on a stiff network.</li>
+      <li>Use unfiltered voltage feed-forward in the GFL current loop with care: it raises the weak-grid limit from SCR 3.1 to 8.6.</li>
+    </ol>
+  </section>
+
+  <section id="limits">
+    <h2>Limitations and Future Work</h2>
+    <p>The inverter models are averaged (no PWM, sampling or computation delay), DC links are ideal, the network is balanced and converter current limits are not modelled — so a small GFM BESS supporting a weak grid is a small-signal result, not a guarantee for large disturbances. The Simscape validation covers the single-inverter system with averaged sources. Next steps: DC-link dynamics, current limiting, PWM and sampling delays, and switching-level or hardware-in-the-loop validation of the full plant.</p>
+  </section>
+
+  <section id="refs">
+    <h2>Key References</h2>
+    <ol class="refs">
+      <li>N. Pogaku, M. Prodanović, T. C. Green, “Modeling, analysis and testing of autonomous operation of an inverter-based microgrid,” <em>IEEE Trans. Power Electron.</em>, vol. 22, no. 2, 2007.</li>
+      <li>Y. Li, Y. Gu, T. C. Green, “Revisiting grid-forming and grid-following inverters: A duality theory,” <em>IEEE Trans. Power Syst.</em>, vol. 37, no. 6, 2022.</li>
+      <li>B. Wen et al., “Analysis of D-Q small-signal impedance of grid-tied inverters,” <em>IEEE Trans. Power Electron.</em>, vol. 31, no. 1, 2016.</li>
+      <li>J. Sun, “Impedance-based stability criterion for grid-connected inverters,” <em>IEEE Trans. Power Electron.</em>, vol. 26, no. 11, 2011.</li>
+      <li>S. D’Arco, J. A. Suul, “Equivalence of virtual synchronous machines and frequency-droops for converter-based microgrids,” <em>IEEE Trans. Smart Grid</em>, vol. 5, no. 1, 2014.</li>
+      <li>U. Markovic et al., “Understanding small-signal stability of low-inertia systems,” <em>IEEE Trans. Power Syst.</em>, vol. 36, no. 5, 2021.</li>
+      <li>P. Sun et al., “Dynamic interaction analysis and damping control strategy of hybrid system with grid-forming and grid-following control modes,” <em>IEEE Trans. Energy Convers.</em>, vol. 38, no. 3, 2023.</li>
+      <li>P. Kundur, <em>Power System Stability and Control</em>. McGraw-Hill, 1994.</li>
+    </ol>
+    <p class="muted" style="font-size:13.5px">The full list of 20 references is in the paper and in the GitHub repository.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>Bhargab Gogoi</strong> · M.Tech – Smart Electric Grid, NIT Warangal · <a href="mailto:gogoibhargab77@gmail.com">gogoibhargab77@gmail.com</a></div>
+    <div><a href="../index.html#projects">← Back to projects</a></div>
+  </div>
+</footer>
+
+<div id="zoom" aria-hidden="true"><img alt=""></div>
+<script>
+  {
+    const z = document.getElementById('zoom'), zi = z.querySelector('img');
+    document.querySelectorAll('figure img').forEach(im => im.addEventListener('click', () => {
+      zi.src = im.src; zi.alt = im.alt; z.classList.add('on');
+    }));
+    z.addEventListener('click', () => z.classList.remove('on'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') z.classList.remove('on'); });
+  }
+</script>
+</body>
+</html>

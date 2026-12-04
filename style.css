@@ -1,0 +1,82 @@
+  :root{ color-scheme: light; --ink:#222; --muted:#555; --rule:#d0d0d0; --navy:#1f3b63; --light:#f3f5f8; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:50px}
+  body{margin:0; background:#fff; color:var(--ink); font:15.5px/1.6 Arial, Helvetica, sans-serif}
+  a{color:var(--navy)} a:hover{text-decoration:none}
+  .wrap{max-width:980px; margin:0 auto; padding:0 24px}
+
+  /* top contact strip */
+  .strip{background:var(--navy); color:#fff; font-size:13px}
+  .strip .wrap{display:flex; flex-wrap:wrap; gap:6px 20px; padding-top:7px; padding-bottom:7px}
+  .strip a{color:#fff; text-decoration:none} .strip a:hover{text-decoration:underline}
+
+  /* header */
+  header .wrap{display:flex; gap:28px; align-items:center; padding-top:28px; padding-bottom:24px}
+  .photo{width:140px; height:170px; flex:none; border:1px solid var(--rule); background:var(--light);
+         display:flex; align-items:center; justify-content:center; color:#999; font-size:13px; overflow:hidden}
+  .photo img{width:100%; height:100%; object-fit:cover}
+  h1{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:34px; margin:0 0 6px; color:var(--navy)}
+  .titles{margin:0; padding:0; list-style:none; color:var(--muted)}
+  .titles li{margin:1px 0}
+  .titles strong{color:var(--ink)}
+  .hlinks{margin-top:10px; font-size:14px}
+  .hlinks a{margin-right:14px}
+
+  /* nav */
+  nav{position:sticky; top:0; z-index:5; background:#fff; border-top:2px solid var(--navy); border-bottom:1px solid var(--rule)}
+  nav .wrap{display:flex; flex-wrap:wrap; gap:0}
+  nav a{padding:10px 12px; font-size:14px; text-decoration:none; color:var(--ink)}
+  nav a:hover{background:var(--light); color:var(--navy)}
+
+  /* sections */
+  section{padding:26px 0 8px}
+  h2{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:23px; color:var(--navy);
+     margin:0 0 14px; padding-bottom:6px; border-bottom:1px solid var(--rule)}
+  h3{font-size:16px; margin:18px 0 4px}
+  p{margin:0 0 12px}
+  .muted{color:var(--muted)}
+  .right{float:right; color:var(--muted); font-weight:normal; font-size:14px}
+
+  table{width:100%; border-collapse:collapse; margin:4px 0 14px; font-size:14.5px}
+  th,td{border:1px solid var(--rule); padding:8px 10px; text-align:left; vertical-align:top}
+  th{background:var(--light); font-weight:bold}
+
+  ol.projects{padding-left:22px; margin:0}
+  ol.projects > li{margin:0 0 18px; padding-left:4px}
+  .ptitle{font-weight:bold}
+  .ptools{font-style:italic; color:var(--muted); font-size:14px}
+  ol.projects ul, .entry ul{margin:6px 0 0; padding-left:20px}
+  ol.projects ul li, .entry ul li{margin:3px 0}
+  .plinks{margin-top:5px; font-size:14px} .plinks a{margin-right:10px; font-weight:bold; text-decoration:none} .plinks a:hover{text-decoration:underline}
+  .status{font-size:12px; border:1px solid #c9a227; color:#7a5d00; padding:0 6px; margin-left:6px; white-space:nowrap}
+
+  .entry{margin:0 0 16px}
+  .entry .role{font-style:italic; color:var(--muted)}
+  ul.plain{margin:0; padding-left:20px} ul.plain li{margin:5px 0}
+
+  footer{margin-top:30px; border-top:2px solid var(--navy); background:var(--light); font-size:14px}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; padding-top:20px; padding-bottom:24px}
+
+  @media (max-width:640px){
+    header .wrap{flex-direction:column; text-align:center}
+    .right{float:none; display:block}
+    nav{position:static}
+    nav a{padding:8px 9px; font-size:13px}
+    th,td{padding:6px 7px; font-size:13.5px}
+    .hide-sm{display:none}
+  }
+
+  /* project detail pages */
+  .crumb{font-size:14px; padding:14px 0 0}
+  .detail h1{font-size:30px; line-height:1.25}
+  .detail .meta-line{color:var(--muted); margin:6px 0 4px}
+  .linkrow{margin:10px 0 0; font-size:14px} .linkrow a{margin-right:16px}
+  figure{margin:10px 0 18px; text-align:center}
+  figure svg, figure img{max-width:100%; height:auto; border:1px solid var(--rule); background:#fff}
+  figcaption{font-size:13.5px; color:var(--muted); margin-top:6px}
+  .placeholder{border:1px dashed #b8bec8; background:var(--light); color:#777; font-size:13.5px;
+               padding:46px 16px; text-align:center}
+  .todo{background:#fff8e1; border-left:3px solid #c9a227; padding:8px 12px; font-size:14px; margin:8px 0 14px}
+  .figgrid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  @media (max-width:640px){ .figgrid{grid-template-columns:1fr} .detail h1{font-size:25px} }
+  .plinks{font-size:13.5px; margin-left:6px} .plinks a{margin-right:6px}

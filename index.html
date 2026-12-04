@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhargab Gogoi | NIT Warangal</title>
+<meta name="description" content="Bhargab Gogoi — M.Tech (Smart Electric Grid), NIT Warangal. Power electronics, smart grids and microgrids, embedded systems and VLSI.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="strip">
+  <div class="wrap">
+    <span>Email: <a href="mailto:gogoibhargab77@gmail.com">gogoibhargab77@gmail.com</a></span>
+    <a href="https://www.linkedin.com/in/bg07/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/bg0710" target="_blank" rel="noopener">GitHub</a>
+    <!-- Optional phone: <span>Phone: +91-XXXXXXXXXX</span> -->
+  </div>
+</div>
+
+<header id="top">
+  <div class="wrap">
+    <div class="photo"><img src="images/profile.jpg" alt="Bhargab Gogoi" onerror="this.replaceWith('Photo')"></div>
+    <div>
+      <h1>Bhargab Gogoi</h1>
+      <ul class="titles">
+        <li><strong>M.Tech Scholar – Smart Electric Grid</strong></li>
+        <li>Department of Electrical Engineering</li>
+        <li>National Institute of Technology, Warangal, Telangana</li>
+        <li>B.Tech – Electrical Engineering, Jorhat Engineering College, Assam</li>
+      </ul>
+      <div class="hlinks">
+        <!-- <a href="#resumes"><strong>Download CV (PDF)</strong></a> -->
+        <a href="#projects">Projects</a>
+        <a href="mailto:gogoibhargab77@gmail.com">Contact</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#summary">Profile Summary</a>
+    <a href="#education">Education</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Technical Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#certifications">Certifications</a>
+    <a href="#responsibility">Responsibilities</a>
+    <!-- <a href="#resumes">CV</a> -->
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="summary">
+    <h2>Profile Summary</h2>
+    <p>Bhargab Gogoi is pursuing an M.Tech in Smart Electric Grid at the National Institute of Technology, Warangal (2026–2028). He received his B.Tech in Electrical Engineering from Jorhat Engineering College, Assam, in 2025.</p>
+    <p>His core focus is power electronics and smart grids: converter control (PWM, PI/PR control, PLL, MPPT, droop control), VSC-based microgrids, PV–battery systems and small-signal stability of grid-forming and grid-following inverters, modelled in MATLAB/Simulink. He also works on embedded systems (8051, LPC2148, ESP32-S3; sensor, IMU and display interfacing), digital design using Verilog HDL, and industrial automation with Siemens PLCs.</p>
+    <p>During his undergraduate studies he co-founded the competitive robotics team <em>Team Arcelor</em> and served as Technical &amp; Hobby Centre Secretary of the Jorhat Engineering College Students' Union.</p>
+    <p><strong>Areas of interest:</strong> Power Electronics · Smart Grids &amp; Microgrids · Renewable Energy Integration · Converter Control · Embedded Systems · Digital / VLSI Design · Industrial Automation</p>
+  </section>
+
+  <section id="education">
+    <h2>Educational Qualifications</h2>
+    <table>
+      <thead><tr><th>Degree</th><th>Institution</th><th>Year</th><th>Score</th></tr></thead>
+      <tbody>
+        <tr><td>M.Tech – Smart Electric Grid</td><td>National Institute of Technology, Warangal</td><td>2026 – 2028</td><td>Pursuing</td></tr>
+        <tr><td>B.Tech – Electrical Engineering</td><td>Jorhat Engineering College, Assam</td><td>2021 – 2025</td><td>CGPA 7.72</td></tr>
+        <tr><td>AISSCE (Class XII), Science – PCM</td><td>Kendriya Vidyalaya, Sivasagar</td><td>2020</td><td>85.67%</td></tr>
+        <tr><td>AISSE (Class X)</td><td>Kendriya Vidyalaya, Sivasagar</td><td>2018</td><td>79.60%</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+
+    <h3>Power Electronics, Smart Grid &amp; Microgrids</h3>
+    <ol class="projects">
+      <li>
+        <span class="ptitle">Small-Signal Stability of PV–BESS Microgrids with Grid-Forming / Grid-Following Inverters</span><br>
+        <span class="ptools">M.Tech term paper, Microgrid Dynamics &amp; Control · MATLAB, Simulink, Simscape Electrical</span>
+        <ul>
+          <li>Unified averaged state-space model of GFM/GFL PV–BESS inverters, analysed with eigenvalues, participation factors, parameter sweeps and dq-impedance (generalized Nyquist) analysis.</li>
+          <li>Validated against the Pogaku benchmark (7.69 Hz droop mode) and an independent three-phase Simscape circuit; showed that the benchmark's virtual bus resistor hides GFL weak-grid instability (true limit SCR 8.6, not 5).</li>
+          <li>Stability boundary map of the best operating mode over SCR and PV share: a GFM BESS of only 10% of plant rating keeps the hybrid plant stable down to SCR 1.5.</li>
+        </ul>
+        <div class="plinks"><a href="projects/pv-bess.html">[Details]</a><a href="https://github.com/bg0710/pv-bess-gfm-gfl-stability" target="_blank" rel="noopener">[Code]</a></div>
+      </li>
+          <li>Unified model across renewable penetration and grid strength (BESS power, virtual inertia, damping, PLL), with a stability boundary map indicating when GFM, GFL or hybrid operation is preferable.</li>
+        </ul>
+      </li>
+      <li>
+        <span class="ptitle">Digital Control of Grid-Connected Power Converters</span><br>
+        <span class="ptools">M.Tech coursework · MATLAB/Simulink, PWM, PI/PR Control, PLL, MPPT</span>
+        <ul>
+          <li>Unipolar PWM gate-pulse logic (two 5 kHz carriers, complementary switching) for single-phase H-bridge inverters in discrete-time simulation (1 µs step).</li>
+          <li>Incremental Conductance MPPT with a PLL-synchronised Proportional-Resonant current controller for a grid-connected PV inverter; grid-current THD of 2.20% (IEEE 519 limit: 5%).</li>
+          <li>PI battery-current and DC-link voltage loops for a bidirectional buck-boost converter with SOC monitoring and charge/discharge mode switching.</li>
+        </ul>
+      </li>
+      <li>
+        <span class="ptitle">Three-VSC Microgrid with Droop-Based Power Control</span><br>
+        <span class="ptools">MATLAB, Simulink, VSC, Droop Control, LCL Filter</span>
+        <ul>
+          <li>Three-VSC microgrid with converter control, LCL filtering and grid-connected operation.</li>
+          <li>P–ω and Q–V droop control for active and reactive power sharing among parallel converters; response evaluated for a 6.3 kW + 1 kVAr load step at 0.4 s.</li>
+        </ul>
+        <div class="plinks"><a href="https://github.com/bg0710/Three-VSC-Microgrid-Droop-Control" target="_blank" rel="noopener">[Code]</a></div>
+      </li>
+      <li>
+        <span class="ptitle">PV System with Incremental Conductance MPPT and Grid Integration</span><br>
+        <span class="ptools">MATLAB, Simulink, PV Array, MPPT, Power Electronics</span>
+        <ul>
+          <li>PV generation and grid-integration model with Incremental Conductance MPPT under varying operating conditions.</li>
+          <li>DC-link voltage regulation and converter control; PV voltage, current and power responses evaluated.</li>
+        </ul>
+        <div class="plinks"><a href="https://github.com/bg0710/PV-Incremental-Conductance-MPPT-Grid-Integration" target="_blank" rel="noopener">[Code]</a></div>
+      </li>
+      <li>
+        <span class="ptitle">Coordinate-Transformed Fast Decoupled Load Flow for an 11 kV Radial Feeder</span><br>
+        <span class="ptools">M.Tech coursework (group), Analysis of Smart Electric Grid Systems</span>
+        <ul>
+          <li>Applied a coordinate-transformed FDLF method to an 11 kV radial distribution feeder; presented as a group report and seminar.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>Embedded Systems</h3>
+    <ol class="projects" start="6">
+      <li>
+        <span class="ptitle">Interactive Embedded Smart Display Prototype (Dokira)</span><br>
+        <span class="ptools">ESP32-S3, C/C++, GC9A01 TFT, IMU, LittleFS, PlatformIO</span>
+        <ul>
+          <li>ESP32-S3 prototype with a 240×240 GC9A01 round TFT display and an IMU for motion-responsive interaction.</li>
+          <li>Animated facial expressions with flicker-free full-sprite DMA rendering over SPI; flash-based frame storage and playback using LittleFS.</li>
+        </ul>
+        <div class="plinks"><a href="https://github.com/bg0710/Interactive-Embedded-Smart-Display" target="_blank" rel="noopener">[Code]</a></div>
+      </li>
+      <li>
+        <span class="ptitle">Alcohol Detection-Based Automatic System Shutdown</span><br>
+        <span class="ptools">8051, Embedded C, Keil µVision, Proteus</span>
+        <ul>
+          <li>8051-based system in Embedded C that reads an alcohol sensor and automatically shuts down the controlled system; validated in Proteus simulation.</li>
+        </ul>
+        <div class="plinks"><a href="https://github.com/bg0710/alcohol-detection-machine-safety-interlock" target="_blank" rel="noopener">[Code]</a></div>
+      </li>
+      <li>
+        <span class="ptitle">DC Motor Speed Control using Arduino</span><br>
+        <span class="ptools">B.Tech mini-project · Arduino, PWM, ADC, L298N</span>
+        <ul>
+          <li>Speed control of a DC motor using Arduino PWM and ADC with an L298N H-bridge driver.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>Industrial Automation</h3>
+    <ol class="projects" start="9">
+      <li>
+        <span class="ptitle">PLC-Based Blinking Light Control System</span><br>
+        <span class="ptools">Siemens S7-400, Ladder Logic, SIMATIC Manager</span>
+        <ul>
+          <li>ON/OFF, slow-blink and fast-blink modes using PLC timers and digital I/O; output interfaced through a relay to a 100 W lamp.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>Machine Learning &amp; Signal Processing</h3>
+    <ol class="projects" start="10">
+      <li>
+        <span class="ptitle">Multimodal NLP-Based News Story Segmentation and Retrieval</span><br>
+        <span class="ptools">B.Tech final-year project · Python, OpenCV, Whisper ASR, spaCy, BART, MoviePy, Librosa</span>
+        <ul>
+          <li>Pipeline combining computer vision, OCR, speech recognition, audio analysis and NLP to remove commercials and segment broadcast video into news stories.</li>
+          <li>Text-box detection, silence-based segmentation and named-entity matching for story merging, with 83.33% topic-wise accuracy; Tkinter GUI for searchable stories with summaries and thumbnails.</li>
+        </ul>
+      </li>
+    </ol>
+  </section>
+
+  <section id="skills">
+    <h2>Technical Skills</h2>
+    <table>
+      <tbody>
+        <tr><th style="width:26%">Power &amp; Grid</th><td>Power systems, power electronics, smart grids, microgrids, renewable integration, small-signal stability</td></tr>
+        <tr><th>Control</th><td>PI / PR control, PLL, MPPT, VSC control, droop control, GFM / GFL inverters</td></tr>
+        <tr><th>Tools</th><td>MATLAB/Simulink, Keil µVision, PlatformIO, Proteus, Xilinx tools, Git/GitHub, LaTeX</td></tr>
+        <tr><th>Programming &amp; HDL</th><td>MATLAB, C, C++, Python, Embedded C, Verilog HDL, 8085 Assembly</td></tr>
+        <tr><th>Microcontrollers</th><td>ESP32-S3, 8051/8052, LPC2148 (ARM7), Arduino, 8085</td></tr>
+        <tr><th>Embedded Concepts</th><td>Sensor &amp; IMU interfacing, SPI TFT displays (GC9A01), LittleFS flash storage, PWM generation</td></tr>
+        <tr><th>Circuits &amp; Analog</th><td>Circuit analysis, op-amp circuits, diodes, MOSFET fundamentals</td></tr>
+        <tr><th>Industrial Automation</th><td>PLC programming, ladder logic, Siemens S7-400, SIMATIC Manager, relay interfacing</td></tr>
+        <tr><th>AI / ML &amp; Data</th><td>OpenCV, OCR, Whisper ASR, spaCy, BART, Pandas</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="experience">
+    <h2>Industrial Experience &amp; Training</h2>
+    <div class="entry">
+      <strong>OIL India Limited</strong>, Duliajan, Assam <span class="right">Jun 2024 – Jul 2024</span><br>
+      <span class="role">Summer Intern – LPG Department</span>
+      <ul><li>Exposure to industrial electrical systems, instrumentation, mechanical systems, quality control and LPG plant operations.</li></ul>
+    </div>
+    <div class="entry">
+      <strong>Tool Room &amp; Training Centre (TRTC), MSME</strong>, Guwahati, Assam <span class="right">Jul 2023 – Aug 2023</span><br>
+      <span class="role">Industrial Training – PLC Automation</span>
+      <ul><li>Hands-on training in PLC programming, ladder logic, Siemens S7-400 and hardware configuration.</li></ul>
+    </div>
+  </section>
+
+  <section id="certifications">
+    <h2>Certifications</h2>
+    <table>
+      <thead><tr><th>Course</th><th>Organisation</th><th class="hide-sm">Year</th></tr></thead>
+      <tbody>
+        <tr><td>VLSI SoC Design using Verilog HDL</td><td>Maven Silicon</td><td class="hide-sm">2023</td></tr>
+        <tr><td>VLSI Training</td><td>Tool Room &amp; Training Centre, MSME</td><td class="hide-sm">2023</td></tr>
+        <tr><td>Integrated PLC</td><td>Tool Room &amp; Training Centre, Guwahati</td><td class="hide-sm">—</td></tr>
+        <tr><td>Workshop on Electrical Technology</td><td>Tool Room &amp; Training Centre, Guwahati</td><td class="hide-sm">—</td></tr>
+        <tr><td>Electric Vehicle Components and Fundamentals</td><td>Skill-Lync</td><td class="hide-sm">—</td></tr>
+        <tr><td>Application of Machine Learning &amp; Deep Learning in Data Science</td><td>CCE, NIT Warangal</td><td class="hide-sm">2022</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="responsibility">
+    <h2>Positions of Responsibility</h2>
+    <ul class="plain">
+      <li><strong>Co-Founder</strong>, Team Arcelor – Competitive Robotics Team, Jorhat Engineering College <span class="right">2022 – 2025</span></li>
+      <li><strong>Technical &amp; Hobby Centre Secretary</strong>, Jorhat Engineering College Students' Union <span class="right">2024 – 2025</span></li>
+    </ul>
+  </section>
+
+  <!-- CV SECTION: hidden until the PDFs are in cv/. Remove this comment wrapper to show it.
+  <section id="resumes">
+    <h2>Curriculum Vitae</h2>
+    <p class="muted">Role-specific versions of my CV are available below.</p>
+    <!~~ Put your PDFs in the cv/ folder with these names, or change the links to match your file names. ~~>
+    <table>
+      <thead><tr><th>Profile</th><th>Focus</th><th>Download</th></tr></thead>
+      <tbody>
+        <tr><td>Power &amp; Smart Grid</td><td>Power electronics, microgrids, renewables</td><td><a href="cv/Bhargab_Gogoi_Power.pdf" target="_blank">PDF</a></td></tr>
+        <tr><td>Embedded Systems</td><td>Firmware, microcontrollers, interfacing</td><td><a href="cv/Bhargab_Gogoi_Embedded.pdf" target="_blank">PDF</a></td></tr>
+        <tr><td>VLSI / Digital &amp; Analog</td><td>Verilog HDL, circuits, semiconductors</td><td><a href="cv/Bhargab_Gogoi_VLSI.pdf" target="_blank">PDF</a></td></tr>
+        <tr><td>Core EE &amp; Automation</td><td>PLC, industrial systems</td><td><a href="cv/Bhargab_Gogoi_CoreEE.pdf" target="_blank">PDF</a></td></tr>
+        <tr><td>Software / AI-ML</td><td>Python, computer vision, NLP</td><td><a href="cv/Bhargab_Gogoi_Software.pdf" target="_blank">PDF</a></td></tr>
+        <tr><td><strong>Full CV</strong></td><td>All work in one document</td><td><a href="cv/Bhargab_Gogoi_Full.pdf" target="_blank">PDF</a></td></tr>
+      </tbody>
+    </table>
+  </section>
+  -->
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <strong>Bhargab Gogoi</strong><br>
+      M.Tech – Smart Electric Grid, Department of Electrical Engineering<br>
+      National Institute of Technology, Warangal – 506004, Telangana<br>
+      Email: <a href="mailto:gogoibhargab77@gmail.com">gogoibhargab77@gmail.com</a>
+    </div>
+    <div style="text-align:right">
+      © 2026 Bhargab Gogoi<br>
+      <a href="#top">Back to top</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
