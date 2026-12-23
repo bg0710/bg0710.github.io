@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Single-Phase Grid-Connected PV Inverter | Bhargab Gogoi</title>
+<meta name="description" content="Single-phase grid-connected PV inverter in five stages: unipolar PWM, PLL and PR current control, LCL filter, P&amp;O and Incremental-Conductance MPPT, single-stage PV-to-grid in MATLAB/Simulink.">
+<style>
+  :root{ color-scheme: light; --ink:#222; --muted:#555; --rule:#d0d0d0; --navy:#1f3b63; --light:#f3f5f8; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:50px}
+  body{margin:0; background:#fff; color:var(--ink); font:15.5px/1.65 Arial, Helvetica, sans-serif}
+  a{color:var(--navy)} a:hover{text-decoration:none}
+  .wrap{max-width:980px; margin:0 auto; padding:0 24px}
+  .strip{background:var(--navy); color:#fff; font-size:13px}
+  .strip .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 20px; padding-top:7px; padding-bottom:7px}
+  .strip a{color:#fff; text-decoration:none} .strip a:hover{text-decoration:underline}
+  header{padding:28px 0 18px; border-bottom:1px solid var(--rule)}
+  .crumb{font-size:13px; color:var(--muted); margin-bottom:10px}
+  h1{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:30px; line-height:1.25; margin:0 0 10px; color:var(--navy)}
+  .meta{color:var(--muted); margin:0 0 14px}
+  .actions a{display:inline-block; margin:0 8px 8px 0; padding:6px 14px; border:1px solid var(--navy); font-size:14px; text-decoration:none}
+  .actions a.solid{background:var(--navy); color:#fff}
+  .actions a:hover{background:var(--light)} .actions a.solid:hover{background:#2b4f82}
+  nav{position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--rule)}
+  nav .wrap{display:flex; flex-wrap:wrap}
+  nav a{padding:9px 11px; font-size:14px; text-decoration:none; color:var(--ink)}
+  nav a:hover{background:var(--light); color:var(--navy)}
+  section{padding:24px 0 6px}
+  h2{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:22px; color:var(--navy); margin:0 0 12px; padding-bottom:6px; border-bottom:1px solid var(--rule)}
+  h3{font-size:16px; margin:18px 0 6px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px} li{margin:4px 0}
+  .keys{display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--rule); margin:4px 0 14px}
+  .keys div{padding:12px 14px; border-right:1px solid var(--rule)}
+  .keys div:last-child{border-right:0}
+  .keys b{display:block; font-family:Georgia, serif; font-weight:normal; font-size:23px; color:var(--navy); line-height:1.2}
+  .keys span{font-size:13px; color:var(--muted)}
+  figure{margin:16px 0 20px; text-align:center}
+  figure img{max-width:100%; height:auto; border:1px solid var(--rule); cursor:zoom-in}
+  figcaption{font-size:13.5px; color:var(--muted); margin-top:6px; text-align:left}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start}
+  .two figure{margin:8px 0}
+  .three{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start}
+  .three figure{margin:8px 0}
+  table{width:100%; border-collapse:collapse; margin:4px 0 14px; font-size:14px}
+  th,td{border:1px solid var(--rule); padding:7px 9px; text-align:left; vertical-align:top}
+  th{background:var(--light)}
+  td.n{text-align:right; white-space:nowrap}
+  tr.ok td{background:#f1f8f1} tr.bad td{background:#fbf0f0}
+  .scroll{overflow-x:auto}
+  .eq{font-family:Georgia, serif; font-size:16px; text-align:center; margin:10px 0 14px}
+  .note{background:var(--light); border-left:3px solid var(--navy); padding:10px 14px; font-size:14.5px; margin:8px 0 14px}
+  .stage{display:inline-block; font-size:12px; font-weight:bold; color:var(--navy); border:1px solid var(--navy); padding:0 6px; margin-right:6px; vertical-align:2px}
+  #zoom{position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; z-index:20; cursor:zoom-out; padding:20px}
+  #zoom img{max-width:100%; max-height:100%; background:#fff}
+  #zoom.on{display:flex}
+  footer{margin-top:30px; border-top:2px solid var(--navy); background:var(--light); font-size:14px}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:18px; padding-bottom:22px}
+  @media (max-width:760px){
+    .keys{grid-template-columns:1fr 1fr} .keys div:nth-child(2){border-right:0}
+    .keys div:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+    .two,.three{grid-template-columns:1fr}
+    h1{font-size:25px}
+    nav{position:static}
+  }
+</style>
+</head>
+<body>
+
+<div class="strip">
+  <div class="wrap">
+    <a href="../index.html">← Bhargab Gogoi · Home</a>
+    <a href="../index.html#projects">All projects</a>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Home</a> › <a href="../index.html#projects">Projects</a> › Single-phase PV inverter</div>
+    <h1>Single-Phase Grid-Connected PV Inverter: PWM, PR Current Control, LCL Filter and MPPT</h1>
+    <p class="meta">Bhargab Gogoi · M.Tech (Smart Electric Grid), NIT Warangal · 2026<br>
+      MATLAB · Simulink · Simscape Electrical (Specialized Power Systems)</p>
+    <div class="actions">
+      <a class="solid" href="https://github.com/bg0710/Single-Phase-PV-Grid-Inverter" target="_blank" rel="noopener">Code on GitHub</a>
+      <a href="https://github.com/bg0710/Single-Phase-PV-Grid-Inverter/blob/main/docs/Single_Phase_PV_Inverter_Technical_Report.pdf" target="_blank" rel="noopener">Technical report (PDF)</a>
+      <a href="#s3">LCL filter results</a>
+      <a href="#s5">Full PV-to-grid system</a>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#s1">1 · PWM</a>
+    <a href="#s2">2 · PR control</a>
+    <a href="#s3">3 · LCL filter</a>
+    <a href="#s4">4 · PV + MPPT</a>
+    <a href="#s5">5 · Single-stage system</a>
+    <a href="#takeaways">Takeaways</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <div class="keys">
+      <div><b>2.97 kW</b><span>delivered to the grid at 1000 W/m², ≈ 99.5 % of the PV array's maximum power</span></div>
+      <div><b>5.28 → 1.28 %</b><span>grid-current THD with an L filter vs a damped LCL filter, same control</span></div>
+      <div><b>≈ 1 cycle</b><span>settling of active- and reactive-power steps under PR current control</span></div>
+      <div><b>1.44 %</b><span>grid-current THD of the complete PV inverter at full irradiance (limit 5 %)</span></div>
+    </div>
+    <p>A grid-connected PV inverter has three jobs: extract the maximum available power from the array, convert it into a sinusoidal current locked to the grid, and keep that current within grid harmonic limits (IEEE 519 / 1547). In a single-phase system there is a further complication: the power delivered to the grid pulsates at 100 Hz, so the DC link carries a ripple that interacts with the DC-side control.</p>
+    <p>This project builds such an inverter in five stages. Each stage adds one function and answers one question. In Stages 1–3 the DC link is an ideal 400 V source, so that the inverter, its control and its filter can be designed independently of the PV front end. Stages 4 and 5 replace it with a PV array. Every model is a switched IGBT H-bridge at 10 kHz, solved with a 1 µs discrete step.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Stage</th><th>What is added</th><th>Question</th><th>Main result</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>H-bridge, unipolar PWM, LC filter</td><td>Is the bridge output a clean sine?</td><td>Output-voltage THD 0.49 %</td></tr>
+        <tr><td>2</td><td>Grid, PLL, PR current control, L filter</td><td>Can P and Q be controlled?</td><td>Steps settle in ≈ 1 cycle; THD 5.28 % (not compliant)</td></tr>
+        <tr><td>3</td><td>LCL filter</td><td>Can the current meet harmonic limits?</td><td>THD 1.28 %</td></tr>
+        <tr><td>4</td><td>PV array, boost converter, P&amp;O MPPT</td><td>How is maximum power extracted?</td><td>Within ≈ 1 % of P<sub>mpp</sub>; ≈ 99 % efficiency</td></tr>
+        <tr><td>5</td><td>PV on the DC link, IncCond MPPT, DC-voltage loop</td><td>The complete single-stage inverter</td><td>2.97 / 1.50 kW to the grid; THD 1.44 / 2.06 %</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>THD was measured with the powergui FFT Analyzer in steady state, over 5 cycles, up to 25 kHz. The upper limit matters: the switching harmonics sit near 10 kHz (order 200), and a THD computed only up to the 20th harmonic would not include them.</p>
+  </section>
+
+  <section id="s1">
+    <h2><span class="stage">Stage 1</span>Unipolar PWM with an LC Filter</h2>
+    <p>The H-bridge runs from 400 V and drives a 50 Ω load through an LC filter (L = 2 mH, C = 100 µF). A second 50 Ω load is switched in from 0.12 s to 0.24 s. Two level-shifted 10 kHz carriers, one over [0, 1] and one over [−1, 0], are compared with a 50 Hz reference. Leg A switches only in the positive half-cycle and leg B only in the negative one, so the bridge voltage has three levels and its ripple is centred at the carrier frequency.</p>
+    <div class="two">
+      <figure><img src="img/pv-inverter/01_stage1_model.png" alt="Stage 1 Simulink model" loading="lazy"><figcaption><b>Fig. 1.</b> H-bridge, LC filter, switched load and unipolar PWM logic.</figcaption></figure>
+      <figure><img src="img/pv-inverter/02_stage1_carriers_gates.png" alt="Carriers and gate signals" loading="lazy"><figcaption><b>Fig. 2.</b> Level-shifted carriers with the reference (top), and gate signals of leg A and leg B.</figcaption></figure>
+    </div>
+    <div class="two">
+      <figure><img src="img/pv-inverter/03_stage1_voltage_current.png" alt="Bridge voltage, filtered voltage and load current" loading="lazy"><figcaption><b>Fig. 3.</b> Bridge voltage, filtered output voltage (≈ 400 V peak) and load current: 8 → 16 → 8 A as the extra load is connected and removed.</figcaption></figure>
+      <figure><img src="img/pv-inverter/04_stage1_fft_voltage.png" alt="Output voltage spectrum" loading="lazy"><figcaption><b>Fig. 4.</b> Output-voltage spectrum up to 25 kHz: THD 0.49 %, with the switching band near 10 kHz below 0.05 %.</figcaption></figure>
+    </div>
+    <ul>
+      <li><strong>The fundamental is 407.6 V, slightly above V<sub>dc</sub>.</strong> That is the LC filter's gain at 50 Hz: 1/(1 − ω²LC) ≈ 1.02, giving 408 V.</li>
+      <li><strong>The remaining distortion is low-order (150–450 Hz).</strong> It lies near the filter resonance f<sub>r</sub> = 1/(2π√(LC)) ≈ 356 Hz, which the 50 Ω load damps only lightly (Q ≈ 11). At 10 kHz the filter attenuates by about (f<sub>r</sub>/f<sub>sw</sub>)² ≈ 1/800.</li>
+    </ul>
+  </section>
+
+  <section id="s2">
+    <h2><span class="stage">Stage 2</span>Grid-Connected PR Current Control</h2>
+    <p>The inverter is connected to a 325 V peak, 50 Hz grid through a 6 mH inductor. A single-phase PLL gives the grid angle θ, and the current reference is built from an active and a reactive part:</p>
+    <p class="eq">i* = I<sub>a</sub> sin θ + I<sub>r</sub> cos θ, &nbsp;&nbsp; G<sub>PR</sub>(s) = k<sub>p</sub> + k<sub>r</sub> s / (s² + ω<sub>0</sub>²), &nbsp;&nbsp; m = (u<sub>PR</sub> + v<sub>g</sub>) / V<sub>dc</sub></p>
+    <p>The resonant term has infinite gain at 50 Hz, so a sinusoidal reference is tracked with zero steady-state error without a dq transformation. The measured grid voltage is fed forward, so the PR loop only has to supply the inductor voltage drop (k<sub>p</sub> = 15, k<sub>r</sub> = 1000).</p>
+    <div class="note"><strong>Fixes from the first version:</strong> without feedforward, the bridge produced 0 V against the grid at t = 0 and the current spiked to −87 A. The PLL was initialised at 60 Hz instead of 50 Hz. With k<sub>p</sub> = 2, the loop bandwidth was only about 50 Hz and tracking took about three cycles.</div>
+    <figure><img src="img/pv-inverter/05_stage2_model.png" alt="Stage 2 Simulink model" loading="lazy" style="max-width:760px"><figcaption><b>Fig. 5.</b> Grid-connected model: L filter, PLL, i* generation from sin θ and cos θ, PR controller with grid-voltage feedforward, and P/Q measurement.</figcaption></figure>
+    <div class="two">
+      <figure><img src="img/pv-inverter/07_stage2_iref_ig_m.png" alt="Reference, grid current and modulation signal" loading="lazy"><figcaption><b>Fig. 6.</b> Current reference, grid current, the two overlaid, and the modulation signal (peak ≈ 0.81 ≈ 325/400).</figcaption></figure>
+      <figure><img src="img/pv-inverter/08_stage2_pq.png" alt="Active and reactive power" loading="lazy"><figcaption><b>Fig. 7.</b> P: 812 W → 1625 W at 0.2 s; Q: 0 → +812 var at 0.4 s.</figcaption></figure>
+    </div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Interval</th><th>Reference</th><th>Expected (P = V̂I<sub>a</sub>/2, Q = V̂I<sub>r</sub>/2)</th><th>Simulated</th></tr></thead>
+      <tbody>
+        <tr><td>0–0.2 s</td><td>I<sub>a</sub> = 5 A</td><td>812 W, 0</td><td>812 W, 0 (unity PF)</td></tr>
+        <tr><td>0.2–0.4 s</td><td>I<sub>a</sub> = 10 A</td><td>1625 W, 0</td><td>1625 W, 0</td></tr>
+        <tr><td>0.4–0.6 s</td><td>+ I<sub>r</sub> = 5 A</td><td>1625 W, 812 var</td><td>1625 W, +812 var (PF ≈ 0.89)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <ul>
+      <li><strong>Each step settles in about one cycle</strong>, which is also the averaging window of the power meter.</li>
+      <li><strong>The Q step briefly pulls P down to about 1440 W</strong>, and P recovers over about 0.1 s. This is a small cross-coupling: the reference phase jumps, and the PLL and the ideal resonator take a few cycles to settle.</li>
+    </ul>
+    <div class="two">
+      <figure><img src="img/pv-inverter/09_stage2_fft_ig.png" alt="Grid current spectrum with L filter" loading="lazy"><figcaption><b>Fig. 8.</b> Grid-current spectrum with the L filter: THD 5.28 %, almost all of it at 10 kHz.</figcaption></figure>
+      <div><p><strong>The PR loop is working, but the filter isn't enough.</strong> Low-order harmonics are all below 0.2 %. The 10 kHz component, however, is 4.8 % (about 0.48 A). A single inductor attenuates at only 20 dB per decade, and 6 mH is just 377 Ω at 10 kHz.</p><p>That exceeds the IEEE 519 individual limit of 0.3 % for harmonics above the 35th, and it is the reason for Stage 3.</p></div>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2><span class="stage">Stage 3</span>LCL Filter</h2>
+    <p>The Stage 2 model was copied and only the filter was changed, so the THD values compare directly: same control, same test sequence, same FFT settings. The LCL filter has L<sub>1</sub> = 3 mH, C = 10 µF with a series damping resistor R<sub>d</sub>, and L<sub>2</sub> = 1 mH. Its resonance is ≈ 1.84 kHz, inside the usual window 10·f<sub>g</sub> &lt; f<sub>res</sub> &lt; f<sub>sw</sub>/2. The grid-side current is controlled, and k<sub>p</sub> is lowered so the loop bandwidth stays well below the resonance.</p>
+    <div class="note"><strong>Sizing the capacitor for the real grid voltage:</strong> the original filter (120 µF) had been designed for a 20 V test grid. At 325 V it would draw 12 A at 50 Hz, more than the 10 A being injected. With 10 µF the capacitor current is about 1 A (Q<sub>C</sub> ≈ 166 var). The total inductance is 4 mH, less than Stage 2's 6 mH.</div>
+    <figure><img src="img/pv-inverter/10_stage3_model.png" alt="Stage 3 Simulink model" loading="lazy" style="max-width:760px"><figcaption><b>Fig. 9.</b> The L filter replaced by L<sub>1</sub>–C(R<sub>d</sub>)–L<sub>2</sub>, with the current sensor on the grid side.</figcaption></figure>
+    <div class="two">
+      <figure><img src="img/pv-inverter/11_stage3_vinv_vf_vg_tracking.png" alt="Stage 3 voltages and grid current" loading="lazy"><figcaption><b>Fig. 10.</b> Bridge voltage, capacitor voltage, grid voltage, and grid current with v<sub>g</sub>/20. The current is visibly cleaner than in Stage 2.</figcaption></figure>
+      <figure><img src="img/pv-inverter/15_stage3_fft_ig_rd5.png" alt="Grid current spectrum with LCL filter" loading="lazy"><figcaption><b>Fig. 11.</b> Grid-current spectrum with the LCL filter (R<sub>d</sub> = 5 Ω, k<sub>p</sub> = 6): THD 1.28 %.</figcaption></figure>
+    </div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Component</th><th>L filter (Stage 2)</th><th>LCL, R<sub>d</sub> = 3 Ω, k<sub>p</sub> = 10</th><th>LCL, R<sub>d</sub> = 5 Ω, k<sub>p</sub> = 6 (final)</th></tr></thead>
+      <tbody>
+        <tr><td>Resonance cluster (~1.8 kHz)</td><td>–</td><td>0.48 %</td><td>0.22 %</td></tr>
+        <tr><td>10 kHz component</td><td>4.8 %</td><td>0.54 %</td><td>0.83 %</td></tr>
+        <tr class="ok"><td>THD (to 25 kHz)</td><td>5.28 %</td><td>1.34 %</td><td><strong>1.28 %</strong></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><strong>The passive-damping trade-off:</strong></p>
+    <ul>
+      <li><strong>More R<sub>d</sub></strong> halves the resonance cluster, but it also weakens filtering at 10 kHz. There the capacitor's impedance is only about 1.6 Ω, so a few ohms in series limit how well the capacitor branch bypasses the ripple.</li>
+      <li><strong>A lower k<sub>p</sub></strong> stops the controller from amplifying frequencies near the resonance. The step response is unchanged: each step still settles in about one cycle.</li>
+    </ul>
+    <p>The final design passes the 5 % THD limit. The 10 kHz component (0.83 %) is still above the strict 0.3 % individual limit; active damping would remove the resistor and is the natural next step.</p>
+  </section>
+
+  <section id="s4">
+    <h2><span class="stage">Stage 4</span>PV Array, Boost Converter and P&amp;O MPPT</h2>
+    <p>This stage studies the DC side on its own, which is the first half of a two-stage PV system.</p>
+    <ul>
+      <li><strong>PV array:</strong> 2 × 2 modules of 213 W (V<sub>mp</sub> = 29 V, I<sub>mp</sub> = 7.35 A) at 25 °C. Irradiance steps from 500 to 1000 W/m² at 0.5 s.</li>
+      <li><strong>Boost converter:</strong> L = 2 mH, C<sub>in</sub> = 470 µF, C<sub>out</sub> = 2 mF, 10 kHz, 50 Ω load.</li>
+      <li><strong>P&amp;O tracker:</strong> runs every 5 ms with a duty step of 0.01. When ΔP·ΔV &gt; 0 (left of the MPP) it lowers D, which raises V<sub>pv</sub>.</li>
+    </ul>
+    <div class="two">
+      <figure><img src="img/pv-inverter/16_stage4_pv_curves_irradiance.png" alt="PV curves at three irradiance levels" loading="lazy"><figcaption><b>Fig. 12.</b> Array characteristics at 25 °C: P<sub>mpp</sub> ≈ 853 W at 58 V (1000 W/m²) and ≈ 430 W at 58.5 V (500 W/m²). V<sub>mpp</sub> barely moves while the current halves.</figcaption></figure>
+      <figure><img src="img/pv-inverter/19_stage4_ppv_pload.png" alt="PV power and load power" loading="lazy"><figcaption><b>Fig. 13.</b> P<sub>pv</sub> (top) and P<sub>load</sub> (bottom): ≈ 430 W, then ≈ 850 W after the irradiance step.</figcaption></figure>
+      <figure><img src="img/pv-inverter/18_stage4_vpv_vout.png" alt="PV voltage and output voltage" loading="lazy"><figcaption><b>Fig. 14.</b> V<sub>pv</sub> holds at ≈ 58–59 V while V<sub>out</sub> rises from 146 V to 205 V.</figcaption></figure>
+      <figure><img src="img/pv-inverter/20_stage4_duty.png" alt="P&O duty cycle" loading="lazy"><figcaption><b>Fig. 15.</b> Duty cycle: ≈ 0.60, then ≈ 0.72, with the characteristic three-level P&amp;O limit cycle around the MPP.</figcaption></figure>
+    </div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th></th><th>500 W/m²</th><th>1000 W/m²</th></tr></thead>
+      <tbody>
+        <tr><td>P<sub>pv</sub> (P<sub>mpp</sub> from the curve)</td><td>≈ 430 W (≈ 430 W)</td><td>≈ 850 W (853 W)</td></tr>
+        <tr><td>V<sub>pv</sub> / V<sub>out</sub></td><td>≈ 59 V / 146 V</td><td>≈ 58 V / 205 V</td></tr>
+        <tr><td>Duty D</td><td>≈ 0.60</td><td>≈ 0.72</td></tr>
+        <tr><td>Converter efficiency P<sub>load</sub>/P<sub>pv</sub></td><td>≈ 99 %</td><td>≈ 99 %</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="note"><strong>Why the first version lost about 250 W of 600 W:</strong>
+      <ul style="margin:6px 0 0">
+        <li><strong>Solver step:</strong> 50 µs, only two samples per PWM period.</li>
+        <li><strong>Inductor:</strong> 0.2 mH with 1 Ω in series, giving about 17 A of ripple and large losses.</li>
+        <li><strong>Delays:</strong> <code>Memory</code> blocks delayed by one solver step instead of one MPPT sample, so ΔV was almost always zero.</li>
+        <li><strong>MPPT period:</strong> 0.1 ms, too fast for the converter to settle between perturbations.</li>
+      </ul>
+      Fixed with a 1 µs step, a 2 mH inductor, Unit Delay blocks at a 5 ms MPPT period, and the duty limit moved inside the accumulator loop.</div>
+    <p><strong>A known P&amp;O weakness at start-up:</strong> the duty first falls to 0.45 and then recovers. The output capacitor is still charging, so the power changes aren't caused by the perturbation, and the tracker briefly moves in the wrong direction. After the irradiance step it reaches the new MPP in about 50 ms.</p>
+  </section>
+
+  <section id="s5">
+    <h2><span class="stage">Stage 5</span>Single-Stage PV Inverter</h2>
+    <p>With no boost converter, the PV array is connected directly across the inverter's DC link (V<sub>pv</sub> = V<sub>dc</sub>). MPPT is done by choosing the DC-link voltage reference, and the inverter's DC-voltage loop sets how much current goes into the grid. This uses fewer parts and is more efficient than the two-stage system of Stage 4, but the array voltage must always stay above the grid peak.</p>
+    <p>The Stage 3 model (LCL, PR, PLL, feedforward) was copied, and the ideal source was replaced:</p>
+    <ul>
+      <li><strong>PV array: 14 series modules.</strong> That gives V<sub>mpp</sub> ≈ 406 V, matching the 400 V DC link of Stages 1–3, and P<sub>mpp</sub> ≈ 2.98 kW. With the original 12 modules (V<sub>mpp</sub> = 348 V) there was almost no headroom over the 325 V grid peak.</li>
+      <li><strong>DC link: 3000 µF.</strong> The 100 Hz ripple is ΔV ≈ P/(ωCV<sub>dc</sub>): about 23 V peak-to-peak with 1000 µF, and about 8 V with 3000 µF.</li>
+      <li><strong>Incremental-Conductance MPPT:</strong> every 20 ms, 1 V step, V<sub>ref</sub> ∈ [360, 460] V. At the MPP, dI/dV = −I/V. A 10 ms low-pass filter on V<sub>pv</sub>, I<sub>pv</sub> and V<sub>dc</sub> keeps the 100 Hz ripple out of the MPPT and the PI.</li>
+      <li><strong>Current amplitude:</strong> power feedforward plus a DC-voltage PI, at unity power factor.</li>
+    </ul>
+    <p class="eq">Î* = 2P<sub>pv</sub>/V̂<sub>g</sub> + PI(V<sub>dc</sub> − V<sub>ref</sub>) &nbsp;[±10 A, anti-windup], &nbsp;&nbsp; i* = Î* sin θ</p>
+
+    <h3>Getting the DC-voltage loop right</h3>
+    <div class="two">
+      <figure><img src="img/pv-inverter/27_stage5_before_antiwindup_vref_vdc.png" alt="DC link before the anti-windup fix" loading="lazy"><figcaption><b>Fig. 16.</b> First version: V<sub>dc</sub> (bottom) is not regulated, and the MPPT reference (top) runs up to its 460 V limit.</figcaption></figure>
+      <div>
+        <p><strong>1. One-sided limit, no anti-windup.</strong> The PI output was limited to [0, 25] A, so it could only <em>add</em> current.</p>
+        <ul>
+          <li>When V<sub>dc</sub> fell below V<sub>ref</sub>, the PI could not reduce the power being injected, so the feedforward alone set the current.</li>
+          <li>V<sub>dc</sub> floated and slowly drained through losses, and the integrator wound up.</li>
+          <li>The MPPT saw I<sub>pv</sub> rising as V<sub>dc</sub> sagged and kept raising V<sub>ref</sub>.</li>
+        </ul>
+        <p>Fixed with a ±10 A correction and clamping anti-windup.</p>
+        <p><strong>2. Low phase margin.</strong> The plant is roughly an integrator, about 132 (V/s) per amp of current amplitude. With K<sub>p</sub> = 0.1, the crossover (≈ 13 rad/s) sat on the PI zero (10 rad/s), which gave a slow 2 Hz swing. With K<sub>p</sub> = 0.2 (crossover ≈ 26 rad/s, zero 5 rad/s) the phase margin is about 60°.</p>
+      </div>
+    </div>
+
+    <h3>Results: irradiance 1000 → 500 W/m² at 1.0 s</h3>
+    <div class="two">
+      <figure><img src="img/pv-inverter/21_stage5_vref_vdc.png" alt="MPPT reference and DC-link voltage" loading="lazy"><figcaption><b>Fig. 17.</b> MPPT reference (top) and DC-link voltage (bottom): V<sub>dc</sub> follows V<sub>ref</sub>, with the 100 Hz ripple on top.</figcaption></figure>
+      <figure><img src="img/pv-inverter/22_stage5_pq.png" alt="Grid active and reactive power" loading="lazy"><figcaption><b>Fig. 18.</b> Power to the grid: ≈ 2.97 kW, then ≈ 1.50 kW, with Q ≈ 0.</figcaption></figure>
+      <figure><img src="img/pv-inverter/24_stage5_iref_ig_m.png" alt="Current reference and grid current" loading="lazy"><figcaption><b>Fig. 19.</b> Current reference from the DC-voltage loop, grid current (18.3 A, then 9.25 A peak), the two overlaid, and modulation signal.</figcaption></figure>
+      <figure><img src="img/pv-inverter/25_stage5_fft_ig_1000.png" alt="Grid current spectrum at 1000 W/m2" loading="lazy"><figcaption><b>Fig. 20.</b> Grid-current spectrum at 1000 W/m²: THD 1.44 %, with the 3rd harmonic at 1.23 %.</figcaption></figure>
+    </div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th></th><th>1000 W/m² (0.4–1.0 s)</th><th>500 W/m² (1.2–2.0 s)</th></tr></thead>
+      <tbody>
+        <tr><td>V<sub>ref</sub> from IncCond (MPP)</td><td>406–407 V (≈ 406 V)</td><td>409–410 V (≈ 409.5 V)</td></tr>
+        <tr class="ok"><td>P<sub>grid</sub> (P<sub>mpp</sub>)</td><td><strong>≈ 2.97 kW</strong> (2.98 kW)</td><td><strong>≈ 1.50 kW</strong> (≈ 1.505 kW)</td></tr>
+        <tr><td>Q<sub>grid</sub></td><td>≈ 0</td><td>≈ 0</td></tr>
+        <tr><td>DC-link ripple (100 Hz)</td><td>≈ ±4 V</td><td>≈ ±2 V</td></tr>
+        <tr class="ok"><td>Grid-current THD</td><td><strong>1.44 %</strong></td><td><strong>2.06 %</strong></td></tr>
+        <tr><td>3rd harmonic / 10 kHz component</td><td>1.23 % / 0.47 %</td><td>1.32 % / 0.95 %</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <ul>
+      <li><strong>About 99.5 % of the available PV power reaches the grid</strong> at both irradiance levels.</li>
+      <li><strong>Response to the irradiance drop:</strong> P follows within about 20 ms through the feedforward path, while V<sub>ref</sub> walks to the new MPP in 1 V steps over about 0.2 s.</li>
+      <li><strong>IncCond vs P&amp;O:</strong> unlike P&amp;O in Stage 4, IncCond holds V<sub>ref</sub> constant for long intervals once dI/dV ≈ −I/V.</li>
+      <li><strong>The 3rd harmonic is new.</strong> It wasn't there in Stage 3, which had a stiff source. The 100 Hz DC-link ripple passes slightly through the DC-voltage loop into the current amplitude, and 100 Hz modulation of a 50 Hz current creates a 150 Hz component. This is the known double-frequency coupling problem of single-phase PV inverters, and it is within the 4 % low-order limit.</li>
+      <li><strong>Why THD is higher at 500 W/m²:</strong> the 10 kHz ripple current is set by V<sub>dc</sub> and the filter, not by the load. It is about the same in amperes in both cases, so as a percentage it doubles at half the current.</li>
+      <li><strong>Start-up (first 0.4 s):</strong> V<sub>dc</sub> overshoots to about 435 V while the PLL locks and the current builds up. It settles before the measurement windows.</li>
+    </ul>
+  </section>
+
+  <section id="takeaways">
+    <h2>Takeaways</h2>
+    <ol>
+      <li>Unipolar PWM with level-shifted carriers and an LC filter gives a clean 50 Hz output (0.49 % THD). The measured fundamental confirms the filter's 50 Hz gain.</li>
+      <li>PR current control with PLL synchronisation and grid-voltage feedforward controls P and Q independently and settles in about one cycle. An L filter alone leaves the current non-compliant (5.28 %).</li>
+      <li>An LCL filter with less total inductance cuts the THD to 1.28 % with the same control. Passive damping trades resonance suppression against high-frequency attenuation.</li>
+      <li>MPPT results depend critically on sampling: delays at the MPPT rate, an MPPT period longer than the converter's settling time, and limits inside the loop.</li>
+      <li>The single-stage PV inverter delivers about 99.5 % of the available PV power at unity power factor with 1.4–2.1 % THD, once its DC-voltage loop has a two-sided correction, anti-windup and enough phase margin.</li>
+    </ol>
+    <p><strong>Next steps:</strong> a 100 Hz notch filter in the DC-voltage feedback to remove the 3rd-harmonic coupling; active damping of the LCL resonance; weak-grid operation; and P&amp;O vs IncCond under irradiance ramps and partial shading.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>Bhargab Gogoi</strong> · M.Tech – Smart Electric Grid, NIT Warangal · <a href="mailto:gogoibhargab77@gmail.com">gogoibhargab77@gmail.com</a></div>
+    <div><a href="../index.html#projects">← Back to projects</a></div>
+  </div>
+</footer>
+
+<div id="zoom" aria-hidden="true"><img alt=""></div>
+<script>
+  {
+    const z = document.getElementById('zoom'), zi = z.querySelector('img');
+    document.querySelectorAll('figure img').forEach(im => im.addEventListener('click', () => {
+      zi.src = im.src; zi.alt = im.alt; z.classList.add('on');
+    }));
+    z.addEventListener('click', () => z.classList.remove('on'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') z.classList.remove('on'); });
+  }
+</script>
+</body>
+</html>

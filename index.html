@@ -90,13 +90,15 @@
         <div class="plinks"><a href="projects/pv-bess.html">[Details]</a><a href="https://github.com/bg0710/pv-bess-gfm-gfl-stability" target="_blank" rel="noopener">[Code]</a></div>
       </li>
       <li>
-        <span class="ptitle">Digital Control of Grid-Connected Power Converters</span><br>
-        <span class="ptools">M.Tech coursework · MATLAB/Simulink, PWM, PI/PR Control, PLL, MPPT</span>
+        <span class="ptitle">Single-Phase Grid-Connected PV Inverter: PWM, PR Current Control, LCL Filter and MPPT</span><br>
+        <span class="ptools">MATLAB, Simulink, Simscape Electrical, PR Control, PLL, MPPT</span>
         <ul>
-          <li>Unipolar PWM gate-pulse logic (two 5 kHz carriers, complementary switching) for single-phase H-bridge inverters in discrete-time simulation (1 µs step).</li>
-          <li>Incremental Conductance MPPT with a PLL-synchronised Proportional-Resonant current controller for a grid-connected PV inverter; grid-current THD of 2.20% (IEEE 519 limit: 5%).</li>
-          <li>PI battery-current and DC-link voltage loops for a bidirectional buck-boost converter with SOC monitoring and charge/discharge mode switching.</li>
+          <li>Built in five stages with a switched 10-kHz IGBT H-bridge: unipolar PWM with LC filter (0.49% voltage THD), then grid connection with a PLL and a proportional-resonant current controller with grid-voltage feedforward; P and Q steps settle in about one cycle.</li>
+          <li>Damped LCL filter (resonance 1.84 kHz) cut grid-current THD from 5.28% with an L filter to 1.28% under the same control.</li>
+          <li>PV array with boost converter and P&amp;O MPPT tracking within ≈1% of maximum power; fixed MPPT sampling, inductor sizing and solver-step errors that had lost ≈40% of the power.</li>
+          <li>Single-stage PV inverter with Incremental-Conductance MPPT and an anti-windup DC-voltage loop: 2.97 kW / 1.50 kW to the grid at 1000 / 500 W/m² (≈99.5% of P<sub>mpp</sub>), unity power factor, THD 1.44% / 2.06% (IEEE 519 limit: 5%).</li>
         </ul>
+        <div class="plinks"><a href="projects/pv-inverter.html">[Details]</a><a href="https://github.com/bg0710/Single-Phase-PV-Grid-Inverter" target="_blank" rel="noopener">[Code]</a></div>
       </li>
       <li>
         <span class="ptitle">Three-VSC Islanded Microgrid: Droop and Distributed Secondary Control</span><br>
@@ -110,13 +112,11 @@
         <div class="plinks"><a href="projects/three-vsc.html">[Details]</a><a href="https://github.com/bg0710/Three-VSC-Microgrid-Droop-Control" target="_blank" rel="noopener">[Code]</a></div>
       </li>
       <li>
-        <span class="ptitle">PV System with Incremental Conductance MPPT and Grid Integration</span><br>
-        <span class="ptools">MATLAB, Simulink, PV Array, MPPT, Power Electronics</span>
+        <span class="ptitle">Bidirectional Buck–Boost Converter for EV Battery Charging</span><br>
+        <span class="ptools">MATLAB, Simulink, PI Control, Battery SOC</span>
         <ul>
-          <li>PV generation and grid-integration model with Incremental Conductance MPPT under varying operating conditions.</li>
-          <li>DC-link voltage regulation and converter control; PV voltage, current and power responses evaluated.</li>
+          <li>PI battery-current and DC-link voltage loops for a bidirectional buck-boost converter with SOC monitoring and charge/discharge mode switching (detailed write-up in progress).</li>
         </ul>
-        <div class="plinks"><a href="https://github.com/bg0710/PV-Incremental-Conductance-MPPT-Grid-Integration" target="_blank" rel="noopener">[Code]</a></div>
       </li>
       <li>
         <span class="ptitle">Coordinate-Transformed Fast Decoupled Load Flow for an 11 kV Radial Feeder</span><br>
