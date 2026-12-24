@@ -213,6 +213,10 @@
       <li><strong>P&amp;O tracker:</strong> runs every 5 ms with a duty step of 0.01. When ΔP·ΔV &gt; 0 (left of the MPP) it lowers D, which raises V<sub>pv</sub>.</li>
     </ul>
     <div class="two">
+      <figure><img src="img/pv-inverter/28_stage4_model.png" alt="Stage 4 Simulink model" loading="lazy"><figcaption><b>Fig. 12a.</b> PV array, boost converter (L, IGBT, diode, C<sub>out</sub>), 50 Ω load and MPPT subsystem.</figcaption></figure>
+      <figure><img src="img/pv-inverter/29_stage4_po_mppt_subsystem.png" alt="P&amp;O MPPT subsystem" loading="lazy"><figcaption><b>Fig. 12b.</b> P&amp;O subsystem: filtered and sampled V<sub>pv</sub>, I<sub>pv</sub>; Unit Delays at the 5 ms MPPT rate; sign of ΔP·ΔV selects ±0.01; saturated duty accumulator; PWM comparison.</figcaption></figure>
+    </div>
+    <div class="two">
       <figure><img src="img/pv-inverter/16_stage4_pv_curves_irradiance.png" alt="PV curves at three irradiance levels" loading="lazy"><figcaption><b>Fig. 12.</b> Array characteristics at 25 °C: P<sub>mpp</sub> ≈ 853 W at 58 V (1000 W/m²) and ≈ 430 W at 58.5 V (500 W/m²). V<sub>mpp</sub> barely moves while the current halves.</figcaption></figure>
       <figure><img src="img/pv-inverter/19_stage4_ppv_pload.png" alt="PV power and load power" loading="lazy"><figcaption><b>Fig. 13.</b> P<sub>pv</sub> (top) and P<sub>load</sub> (bottom): ≈ 430 W, then ≈ 850 W after the irradiance step.</figcaption></figure>
       <figure><img src="img/pv-inverter/18_stage4_vpv_vout.png" alt="PV voltage and output voltage" loading="lazy"><figcaption><b>Fig. 14.</b> V<sub>pv</sub> holds at ≈ 58–59 V while V<sub>out</sub> rises from 146 V to 205 V.</figcaption></figure>
@@ -251,6 +255,7 @@
       <li><strong>Current amplitude:</strong> power feedforward plus a DC-voltage PI, at unity power factor.</li>
     </ul>
     <p class="eq">Î* = 2P<sub>pv</sub>/V̂<sub>g</sub> + PI(V<sub>dc</sub> − V<sub>ref</sub>) &nbsp;[±10 A, anti-windup], &nbsp;&nbsp; i* = Î* sin θ</p>
+    <figure><img src="img/pv-inverter/30_stage5_model.png" alt="Stage 5 Simulink model" loading="lazy" style="max-width:860px"><figcaption><b>Fig. 15a.</b> Single-stage model: PV array on the 3000 µF DC link, H-bridge, LCL filter and grid (top); PLL, PR current loop and P/Q meter (bottom left); IncCond MPPT, low-pass filters, DC-voltage PI and power feedforward (bottom right).</figcaption></figure>
 
     <h3>Getting the DC-voltage loop right</h3>
     <div class="two">
