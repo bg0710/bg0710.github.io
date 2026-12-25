@@ -80,14 +80,15 @@
     <h3>Power Electronics, Smart Grid &amp; Microgrids</h3>
     <ol class="projects">
       <li>
-        <span class="ptitle">Small-Signal Stability of PV–BESS Microgrids with Grid-Forming / Grid-Following Inverters</span><br>
-        <span class="ptools">M.Tech group term paper, Microgrid Dynamics &amp; Control · MATLAB, Simulink, Simscape Electrical</span>
+        <span class="ptitle">Bidirectional EV Charger: G2V, V2G and Vehicle-to-Home (V2H) Storage</span><br>
+        <span class="ptools">MATLAB, Simulink, Simscape Electrical, Bidirectional DC–DC, PR Control, LCL Filter, DC-Link Control</span>
         <ul>
-          <li>Unified averaged state-space model of GFM/GFL PV–BESS inverters, analysed with eigenvalues, participation factors, parameter sweeps and dq-impedance (generalized Nyquist) analysis.</li>
-          <li>Validated against the Pogaku benchmark (7.69 Hz droop mode) and an independent three-phase Simscape circuit; showed that the benchmark's virtual bus resistor hides GFL weak-grid instability (true limit SCR 8.6, not 5).</li>
-          <li>Stability boundary map of the best operating mode over SCR and PV share: a GFM BESS of only 10% of plant rating keeps the hybrid plant stable down to SCR 1.5.</li>
+          <li>Built in three stages with switched models at 10 kHz: bidirectional buck–boost converter, active front end for G2V/V2G, and vehicle-to-home storage with rooftop PV.</li>
+          <li>Battery current tracked in both directions within about 1 ms, at about 99 % efficiency.</li>
+          <li>Grid power reversed from −3.95 kW (G2V) to +3.82 kW (V2G) in about one cycle at unity power factor; grid-current THD 1.40 % / 1.66 %.</li>
+          <li>In V2H mode the battery holds the 800 V DC link within ±2 V and automatically covers the gap between solar output and grid demand.</li>
         </ul>
-        <div class="plinks"><a href="projects/pv-bess.html">[Details]</a><a href="https://github.com/bg0710/pv-bess-gfm-gfl-stability" target="_blank" rel="noopener">[Code]</a></div>
+        <div class="plinks"><a href="projects/ev-charger.html">[Details]</a><a href="https://github.com/bg0710/Bidirectional-EV-Charger-G2V-V2G-V2H" target="_blank" rel="noopener">[Code]</a></div>
       </li>
       <li>
         <span class="ptitle">Single-Phase Grid-Connected PV Inverter: PWM, PR Current Control, LCL Filter and MPPT</span><br>
@@ -101,6 +102,16 @@
         <div class="plinks"><a href="projects/pv-inverter.html">[Details]</a><a href="https://github.com/bg0710/Single-Phase-PV-Grid-Inverter" target="_blank" rel="noopener">[Code]</a></div>
       </li>
       <li>
+        <span class="ptitle">Small-Signal Stability of PV–BESS Microgrids with Grid-Forming / Grid-Following Inverters</span><br>
+        <span class="ptools">M.Tech group term paper, Microgrid Dynamics &amp; Control · MATLAB, Simulink, Simscape Electrical</span>
+        <ul>
+          <li>Unified averaged state-space model of GFM/GFL PV–BESS inverters, analysed with eigenvalues, participation factors, parameter sweeps and dq-impedance (generalized Nyquist) analysis.</li>
+          <li>Validated against the Pogaku benchmark (7.69 Hz droop mode) and an independent three-phase Simscape circuit; showed that the benchmark's virtual bus resistor hides GFL weak-grid instability (true limit SCR 8.6, not 5).</li>
+          <li>Stability boundary map of the best operating mode over SCR and PV share: a GFM BESS of only 10% of plant rating keeps the hybrid plant stable down to SCR 1.5.</li>
+        </ul>
+        <div class="plinks"><a href="projects/pv-bess.html">[Details]</a><a href="https://github.com/bg0710/pv-bess-gfm-gfl-stability" target="_blank" rel="noopener">[Code]</a></div>
+      </li>
+      <li>
         <span class="ptitle">Three-VSC Islanded Microgrid: Droop and Distributed Secondary Control</span><br>
         <span class="ptools">MATLAB, Simulink, Simscape Electrical, Droop Control</span>
         <ul>
@@ -110,17 +121,6 @@
           <li>Consensus-based distributed secondary control (no central controller): restores 50.000 Hz and the 311 V average voltage while sharing both P and Q equally (≈ 8.05 kW and ≈ 850 VAr per inverter).</li>
         </ul>
         <div class="plinks"><a href="projects/three-vsc.html">[Details]</a><a href="https://github.com/bg0710/Three-VSC-Microgrid-Droop-Control" target="_blank" rel="noopener">[Code]</a></div>
-      </li>
-      <li>
-        <span class="ptitle">Bidirectional EV Charger: G2V, V2G and Vehicle-to-Home (V2H) Storage</span><br>
-        <span class="ptools">MATLAB, Simulink, Simscape Electrical, Bidirectional DC–DC, PR Control, LCL Filter, DC-Link Control</span>
-        <ul>
-          <li>Built in three stages with switched models at 10 kHz: bidirectional buck–boost converter, active front end for G2V/V2G, and vehicle-to-home storage with rooftop PV.</li>
-          <li>Battery current tracked in both directions within about 1 ms, at about 99 % efficiency.</li>
-          <li>Grid power reversed from −3.95 kW (G2V) to +3.82 kW (V2G) in about one cycle at unity power factor; grid-current THD 1.40 % / 1.66 %.</li>
-          <li>In V2H mode the battery holds the 800 V DC link within ±2 V and automatically covers the gap between solar output and grid demand.</li>
-        </ul>
-        <div class="plinks"><a href="projects/ev-charger.html">[Details]</a><a href="https://github.com/bg0710/Bidirectional-EV-Charger-G2V-V2G-V2H" target="_blank" rel="noopener">[Code]</a></div>
       </li>
       <li>
         <span class="ptitle">Coordinate-Transformed Fast Decoupled Load Flow for an 11 kV Radial Feeder</span><br>
