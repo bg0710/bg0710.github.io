@@ -124,10 +124,13 @@
       </li>
       <li>
         <span class="ptitle">Coordinate-Transformed Fast Decoupled Load Flow for an 11 kV Radial Feeder</span><br>
-        <span class="ptools">M.Tech coursework (group), Analysis of Smart Electric Grid Systems</span>
+        <span class="ptools">MATLAB, Power-Flow Analysis, FDLF, Newton–Raphson, Backward/Forward Sweep · group coursework, extended individually</span>
         <ul>
-          <li>Applied a coordinate-transformed FDLF method to an 11 kV radial distribution feeder; presented as a group report and seminar.</li>
+          <li>Applied Ochi et al.'s coordinate-transformed FDLF to a published 28-bus, 11 kV feeder (mean R/X 2.09): standard FDLF diverges, the transformed method converges in 9 iterations.</li>
+          <li>Validated against Newton–Raphson and backward/forward sweep: voltages agree to about 10<sup>−9</sup> p.u.; V<sub>min</sub> 0.9125 p.u., losses 68.83 kW.</li>
+          <li>Sensitivity studies show standard FDLF failing from R/X ≈ 1, a convergence window in the rotation angle around −90°, and the feeder's loadability limit near 3.25× load.</li>
         </ul>
+        <div class="plinks"><a href="projects/ct-fdlf.html">[Details]</a><a href="https://github.com/bg0710/Coordinate-Transformed-FDLF-Radial-Feeder" target="_blank" rel="noopener">[Code]</a></div>
       </li>
     </ol>
 

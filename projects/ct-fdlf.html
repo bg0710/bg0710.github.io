@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coordinate-Transformed FDLF for an 11 kV Radial Feeder | Bhargab Gogoi</title>
+<meta name="description" content="Coordinate-transformed fast decoupled load flow (Ochi et al. 2013) on a 28-bus, 11 kV radial feeder: standard FDLF diverges, transformed FDLF converges, validated against Newton-Raphson and backward/forward sweep, with R/X, rotation-angle and loading studies in MATLAB.">
+<style>
+  :root{ color-scheme: light; --ink:#222; --muted:#555; --rule:#d0d0d0; --navy:#1f3b63; --light:#f3f5f8; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:50px}
+  body{margin:0; background:#fff; color:var(--ink); font:15.5px/1.65 Arial, Helvetica, sans-serif}
+  a{color:var(--navy)} a:hover{text-decoration:none}
+  .wrap{max-width:980px; margin:0 auto; padding:0 24px}
+  .strip{background:var(--navy); color:#fff; font-size:13px}
+  .strip .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 20px; padding-top:7px; padding-bottom:7px}
+  .strip a{color:#fff; text-decoration:none} .strip a:hover{text-decoration:underline}
+  header{padding:28px 0 18px; border-bottom:1px solid var(--rule)}
+  .crumb{font-size:13px; color:var(--muted); margin-bottom:10px}
+  h1{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:30px; line-height:1.25; margin:0 0 10px; color:var(--navy)}
+  .meta{color:var(--muted); margin:0 0 14px}
+  .actions a{display:inline-block; margin:0 8px 8px 0; padding:6px 14px; border:1px solid var(--navy); font-size:14px; text-decoration:none}
+  .actions a.solid{background:var(--navy); color:#fff}
+  .actions a:hover{background:var(--light)} .actions a.solid:hover{background:#2b4f82}
+  nav{position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--rule)}
+  nav .wrap{display:flex; flex-wrap:wrap}
+  nav a{padding:9px 11px; font-size:14px; text-decoration:none; color:var(--ink)}
+  nav a:hover{background:var(--light); color:var(--navy)}
+  section{padding:24px 0 6px}
+  h2{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:22px; color:var(--navy); margin:0 0 12px; padding-bottom:6px; border-bottom:1px solid var(--rule)}
+  h3{font-size:16px; margin:18px 0 6px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px} li{margin:4px 0}
+  .keys{display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--rule); margin:4px 0 14px}
+  .keys div{padding:12px 14px; border-right:1px solid var(--rule)}
+  .keys div:last-child{border-right:0}
+  .keys b{display:block; font-family:Georgia, serif; font-weight:normal; font-size:23px; color:var(--navy); line-height:1.2}
+  .keys span{font-size:13px; color:var(--muted)}
+  figure{margin:16px 0 20px; text-align:center}
+  figure img{max-width:100%; height:auto; border:1px solid var(--rule); cursor:zoom-in}
+  figcaption{font-size:13.5px; color:var(--muted); margin-top:6px; text-align:left}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start}
+  .two figure{margin:8px 0}
+  .three{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start}
+  .three figure{margin:8px 0}
+  table{width:100%; border-collapse:collapse; margin:4px 0 14px; font-size:14px}
+  th,td{border:1px solid var(--rule); padding:7px 9px; text-align:left; vertical-align:top}
+  th{background:var(--light)}
+  td.n{text-align:right; white-space:nowrap}
+  tr.ok td{background:#f1f8f1} tr.bad td{background:#fbf0f0}
+  .scroll{overflow-x:auto}
+  .eq{font-family:Georgia, serif; font-size:16px; text-align:center; margin:10px 0 14px}
+  .note{background:var(--light); border-left:3px solid var(--navy); padding:10px 14px; font-size:14.5px; margin:8px 0 14px}
+  .stage{display:inline-block; font-size:12px; font-weight:bold; color:var(--navy); border:1px solid var(--navy); padding:0 6px; margin-right:6px; vertical-align:2px}
+  #zoom{position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; z-index:20; cursor:zoom-out; padding:20px}
+  #zoom img{max-width:100%; max-height:100%; background:#fff}
+  #zoom.on{display:flex}
+  footer{margin-top:30px; border-top:2px solid var(--navy); background:var(--light); font-size:14px}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:18px; padding-bottom:22px}
+  @media (max-width:760px){
+    .keys{grid-template-columns:1fr 1fr} .keys div:nth-child(2){border-right:0}
+    .keys div:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+    .two,.three{grid-template-columns:1fr}
+    h1{font-size:25px}
+    nav{position:static}
+  }
+</style>
+</head>
+<body>
+
+<div class="strip">
+  <div class="wrap">
+    <a href="../index.html">← Bhargab Gogoi · Home</a>
+    <a href="../index.html#projects">All projects</a>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Home</a> › <a href="../index.html#projects">Projects</a> › Coordinate-transformed FDLF</div>
+    <h1>Coordinate-Transformed Fast Decoupled Load Flow for an 11 kV Radial Feeder</h1>
+    <p class="meta">Bhargab Gogoi · M.Tech (Smart Electric Grid), NIT Warangal · 2026<br>
+      MATLAB · power-flow analysis · distribution systems</p>
+    <div class="actions">
+      <a class="solid" href="https://github.com/bg0710/Coordinate-Transformed-FDLF-Radial-Feeder" target="_blank" rel="noopener">Code on GitHub</a>
+      <a href="https://github.com/bg0710/Coordinate-Transformed-FDLF-Radial-Feeder/blob/main/docs/CT_FDLF_Technical_Report.pdf" target="_blank" rel="noopener">Technical report (PDF)</a>
+      <a href="#s2">The fix</a>
+      <a href="#s4">Sensitivity studies</a>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#s1">1 · The problem</a>
+    <a href="#s2">2 · Transformation</a>
+    <a href="#s3">3 · Validation</a>
+    <a href="#s4">4 · Sensitivity</a>
+    <a href="#takeaways">Takeaways</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <div class="keys">
+      <div><b>Diverges → 9</b><span>iterations: standard FDLF fails on this feeder; the coordinate-transformed version converges to 10<sup>−10</sup> p.u.</span></div>
+      <div><b>3 × 10<sup>−9</sup> p.u.</b><span>largest voltage difference from Newton–Raphson and backward/forward sweep</span></div>
+      <div><b>R/X ≈ 1</b><span>where standard FDLF stops converging; the transformed method stays at 8–12 iterations up to R/X 4.2</span></div>
+      <div><b>0.9125 p.u.</b><span>minimum voltage (bus 25); feeder losses 68.83 kW + j46.06 kVAr</span></div>
+    </div>
+    <p><strong>The problem.</strong> Fast decoupled load flow (FDLF) is cheap because it assumes active power depends mainly on voltage angle, and reactive power on voltage magnitude. That holds on transmission lines, where X ≫ R. Distribution feeders are resistance-dominant, so the assumption breaks and FDLF can diverge.</p>
+    <p><strong>The approach.</strong> Ochi et al. (2013) proposed rotating the coordinates of each bus equation so that the network "looks" reactive again, and adding conductance terms to the decoupling matrices. This project applies their method to a published 28-bus, 11 kV Indian feeder (Gupta &amp; Brar, 2010) that the original paper did not test. It then checks the result against two independent solvers and finds where the method works and where it doesn't.</p>
+    <div class="note"><strong>Group coursework, extended individually.</strong> Stages 1–2 were group coursework (Analysis of Smart Electric Grid Systems, NIT Warangal) with Eslavath Mahesh and Golkonda Sai Siddu. I led the work and wrote the MATLAB implementation. Stages 3–4 (the Newton–Raphson and backward/forward sweep solvers, and the three sensitivity studies) are my own additions for this write-up.</div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Stage</th><th>Question</th><th>Main result</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Does standard FDLF work on this feeder?</td><td>No: the mismatch grows every iteration, and the solve stops at iteration 6</td></tr>
+        <tr><td>2</td><td>Does the coordinate transformation fix it?</td><td>Yes: 9 iterations with φ = −90°, and the same constant matrices as FDLF</td></tr>
+        <tr><td>3</td><td>Is the answer right?</td><td>NR (4 iterations) and BFS (10) give the same voltages to about 10<sup>−9</sup> p.u. and the same losses</td></tr>
+        <tr><td>4</td><td>Where does it work?</td><td>For any R/X, for φ between −110° and −35°, and up to 3.25× load (the feeder's loadability limit)</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="s1">
+    <h2><span class="stage">Stage 1</span>The Feeder and the Problem</h2>
+    <p>The test system is a balanced 28-bus, 27-branch radial feeder:</p>
+    <ul>
+      <li><strong>Buses:</strong> bus 0 is the slack; buses 1–27 are PQ.</li>
+      <li><strong>Load:</strong> 761 kW and 777 kVAr in total (power factor about 0.70).</li>
+      <li><strong>Base values:</strong> 100 MVA and 11 kV, giving Z<sub>base</sub> = 1.21 Ω.</li>
+      <li><strong>R/X:</strong> every branch has R/X above 1 (mean 2.09). The main feeder sits at about 1.46 and the laterals at about 2.41.</li>
+    </ul>
+    <div class="two">
+      <figure><img src="img/ct-fdlf/00_feeder_topology.png" alt="Feeder single-line diagram coloured by voltage" loading="lazy"><figcaption><b>Fig. 1.</b> The feeder: a main feeder of buses 0–9 with five laterals, coloured by the solved bus voltage.</figcaption></figure>
+      <figure><img src="img/ct-fdlf/01_branch_rx.png" alt="R/X ratio of every branch" loading="lazy"><figcaption><b>Fig. 2.</b> Branch R/X: about 1.46 on the main feeder and about 2.41 on the laterals, all well above 1.</figcaption></figure>
+    </div>
+    <p>Standard FDLF drops the Newton–Raphson cross-coupling terms (∂P/∂|V| and ∂Q/∂θ) and solves with constant matrices B′ = B″ = −Im(Y<sub>bus</sub>):</p>
+    <p class="eq">B′ Δθ = ΔP / |V|, &nbsp;&nbsp; B″ Δ|V| = ΔQ / |V|</p>
+    <p>With R/X ≈ 2, the dropped terms are larger than the ones kept, so every correction overshoots. Starting from a flat start with tolerance 10<sup>−10</sup> p.u., the mismatch grows from 5.6 × 10<sup>−4</sup> to 0.106 p.u. (about 190×), and iteration 6 produces an invalid voltage update (Fig. 3, orange).</p>
+  </section>
+
+  <section id="s2">
+    <h2><span class="stage">Stage 2</span>Coordinate-Transformed FDLF</h2>
+    <p>Each PQ row of Y<sub>bus</sub> and its specified power are rotated by γ<sub>i</sub>. This turns the resistive network into one that behaves reactively for the solver:</p>
+    <p class="eq">γ<sub>i</sub> = φ − ∠Y<sub>ii</sub>, &nbsp;&nbsp; Y′<sub>ij</sub> = e<sup>jγ<sub>i</sub></sup>Y<sub>ij</sub>, &nbsp;&nbsp; P′<sub>i</sub> + jQ′<sub>i</sub> = (P<sub>i</sub> + jQ<sub>i</sub>) e<sup>−jγ<sub>i</sub></sup></p>
+    <p>The decoupling matrices then keep the rotated conductance G′ instead of discarding it:</p>
+    <p class="eq">B′<sub>ij</sub> = −B′<sub>ij,rot</sub> − 0.4 G′<sub>ij</sub> − 0.3 G′<sub>ij</sub><sup>2</sup> / B′<sub>ij,rot</sub>, &nbsp;&nbsp; B′<sub>ii</sub> = −Σ<sub>j≠i</sub> B′<sub>ij</sub>, &nbsp;&nbsp; B″<sub>ij</sub> = G′<sub>ij</sub> − B′<sub>ij,rot</sub></p>
+    <p>With φ = −90°, γ ranges from −67.5° to −55.6°. Both matrices are still constant, and their condition numbers rise only slightly, from 1.25 × 10<sup>3</sup> to 1.66 and 2.07 × 10<sup>3</sup>.</p>
+    <figure style="max-width:780px;margin-left:auto;margin-right:auto"><img src="img/ct-fdlf/02_mismatch_standard_vs_transformed.png" alt="Mismatch versus iteration for both methods" loading="lazy"><figcaption><b>Fig. 3.</b> Same feeder, same start, same tolerance. Standard FDLF (orange) diverges; the transformed method (blue) cuts the mismatch by about 10× per iteration and converges in 9.</figcaption></figure>
+    <div class="scroll">
+    <table>
+      <thead><tr><th></th><th>Standard FDLF</th><th>Coordinate-transformed FDLF</th></tr></thead>
+      <tbody>
+        <tr><td>Iterations</td><td>6 (stopped)</td><td><strong>9</strong></td></tr>
+        <tr class="ok"><td>Status</td><td>Diverged</td><td><strong>Converged</strong></td></tr>
+        <tr><td>Final max mismatch (P / Q)</td><td>0.106 / 0.064 p.u.</td><td>2.1 × 10<sup>−11</sup> / 7.9 × 10<sup>−12</sup> p.u.</td></tr>
+        <tr><td>Minimum voltage</td><td>—</td><td>0.912459 p.u. at bus 25</td></tr>
+        <tr><td>Feeder losses</td><td>—</td><td>68.83 kW + j46.06 kVAr</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2><span class="stage">Stage 3</span>Validation Against Two Independent Solvers</h2>
+    <p>A converged answer is only useful if it's correct, so the transformed-FDLF result is checked against two independent solvers:</p>
+    <ul>
+      <li><strong>Full Newton–Raphson</strong> in polar form, with the Jacobian rebuilt every iteration.</li>
+      <li><strong>Backward/forward sweep (BFS)</strong>, the standard method for radial feeders. It accumulates load currents back towards the source, then updates voltage drops outwards.</li>
+    </ul>
+    <p>Losses are always computed on the physical branch data, not on the rotated matrix.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Method</th><th>Iterations</th><th>V<sub>min</sub> (p.u.)</th><th>P loss (kW)</th><th>Q loss (kVAr)</th><th>max |ΔV| vs NR</th></tr></thead>
+      <tbody>
+        <tr class="ok"><td>Coordinate-transformed FDLF</td><td>9</td><td>0.912459</td><td>68.8282</td><td>46.0578</td><td>3.6 × 10<sup>−9</sup></td></tr>
+        <tr><td>Newton–Raphson</td><td>4</td><td>0.912459</td><td>68.8282</td><td>46.0578</td><td>reference</td></tr>
+        <tr><td>Backward/forward sweep</td><td>10</td><td>0.912459</td><td>68.8282</td><td>46.0578</td><td>3.3 × 10<sup>−9</sup></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="two">
+      <figure><img src="img/ct-fdlf/03_voltage_profile_validation.png" alt="Voltage profile from three methods" loading="lazy"><figcaption><b>Fig. 4.</b> The voltage profile from all three methods, identical at every bus. Buses 4–27 are below 0.95 p.u.; the lowest voltage is at bus 25, at the end of the bus-6 lateral.</figcaption></figure>
+      <figure><img src="img/ct-fdlf/04_convergence_all_methods.png" alt="Convergence of all four methods" loading="lazy"><figcaption><b>Fig. 5.</b> Convergence of the four methods. NR converges quadratically in 4 iterations but rebuilds its Jacobian each time. Transformed FDLF and BFS converge linearly with fixed matrices.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="s4">
+    <h2><span class="stage">Stage 4</span>Where Does the Method Work?</h2>
+    <p>One converged case doesn't establish a method, so three parameters were swept.</p>
+    <p><strong>(a) R/X ratio.</strong> Every branch resistance was scaled while X was kept fixed. Standard FDLF needs 13 iterations at R/X 0.21, 51 at 0.63 and 315 at 0.84, and it diverges from R/X 0.94 upwards. The transformed method stays at 8–12 iterations from R/X 0.2 to 4.2. This is the clearest picture of the problem the method solves.</p>
+    <figure style="max-width:780px;margin-left:auto;margin-right:auto"><img src="img/ct-fdlf/05_rx_sweep.png" alt="Iterations versus R/X ratio" loading="lazy"><figcaption><b>Fig. 6.</b> Iterations against mean branch R/X. Standard FDLF (orange) slows sharply as R/X approaches 1 and then fails; the transformed method (blue) barely changes.</figcaption></figure>
+    <div class="two">
+      <figure><img src="img/ct-fdlf/06_phi_sweep.png" alt="Iterations versus rotation angle" loading="lazy"><figcaption><b>Fig. 7.</b> Rotation angle φ swept from −180° to 180° in 5° steps.</figcaption></figure>
+      <div>
+        <p><strong>(b) Rotation angle φ.</strong> The method converges only for φ between −110° and −35°, and in the same window shifted by 180°. φ = −90° needs the fewest iterations (9). Near the window's edges it needs 25–250 iterations, and outside it diverges.</p>
+        <p>φ is therefore a real design choice, not a free parameter. A poor choice makes the transformed method as unreliable as the standard one.</p>
+      </div>
+    </div>
+    <p><strong>(c) Loading.</strong> All loads were scaled from 0.5× to 3.5×. The transformed method converges up to 3.25× load, taking 34 iterations at V<sub>min</sub> 0.58 p.u., and it always needs a few fewer iterations than BFS. At 3.5× load no method converges, not even Newton–Raphson. That is the feeder's loadability limit, where no solution exists, rather than a failure of the method.</p>
+    <figure style="max-width:860px;margin-left:auto;margin-right:auto"><img src="img/ct-fdlf/07_load_sweep.png" alt="Iterations and minimum voltage versus load" loading="lazy"><figcaption><b>Fig. 8.</b> Iterations (left) and minimum voltage (right) against the load multiplier. Standard FDLF diverges at every loading level.</figcaption></figure>
+  </section>
+
+  <section id="takeaways">
+    <h2>Takeaways</h2>
+    <ol>
+      <li>Standard FDLF is only reliable for R/X below about 1. On this feeder (mean R/X 2.09) it diverges at every loading level.</li>
+      <li>Coordinate transformation with conductance-aware B′ and B″ keeps FDLF's main advantage, constant matrices, and converges in 8–12 iterations for any R/X tested.</li>
+      <li>Its answer matches Newton–Raphson and backward/forward sweep to about 10<sup>−9</sup> p.u. in voltage and to 0.1 W in losses.</li>
+      <li>The rotation angle matters: there is a convergence window of about 75° around φ = −90°.</li>
+    </ol>
+    <p><strong>Next steps:</strong></p>
+    <ul>
+      <li>choosing φ automatically, bus by bus</li>
+      <li>PV buses and distributed generation</li>
+      <li>unbalanced three-phase feeders</li>
+      <li>timing comparisons on large feeders, where the constant-matrix advantage over Newton–Raphson matters</li>
+    </ul>
+    <p><strong>References:</strong></p>
+    <ul>
+      <li>T. Ochi, D. Yamashita, K. Koyanagi and R. Yokoyama, "The development and the application of fast decoupled load flow method for distribution systems with high R/X ratio lines," IEEE PES ISGT, 2013.</li>
+      <li>S. Gupta and G. S. Brar, "An efficient GA method for optimal capacitor placement in radial distribution system," <em>Acta Electrotechnica</em>, 51(4), 2010 (source of the feeder data).</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>Bhargab Gogoi</strong> · M.Tech – Smart Electric Grid, NIT Warangal · <a href="mailto:gogoibhargab77@gmail.com">gogoibhargab77@gmail.com</a></div>
+    <div><a href="../index.html#projects">← Back to projects</a></div>
+  </div>
+</footer>
+
+<div id="zoom" aria-hidden="true"><img alt=""></div>
+<script>
+  {
+    const z = document.getElementById('zoom'), zi = z.querySelector('img');
+    document.querySelectorAll('figure img').forEach(im => im.addEventListener('click', () => {
+      zi.src = im.src; zi.alt = im.alt; z.classList.add('on');
+    }));
+    z.addEventListener('click', () => z.classList.remove('on'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') z.classList.remove('on'); });
+  }
+</script>
+</body>
+</html>
