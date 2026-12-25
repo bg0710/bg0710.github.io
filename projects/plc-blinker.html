@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLC-Based Blinking Light Control (Siemens S7-400) | Bhargab Gogoi</title>
+<meta name="description" content="Three-mode blinking light controller on a Siemens S7-400 PLC in ladder logic: steady, slow and fast blink with S5 timers, a relay-switched 100 W lamp, verified by scan-cycle simulation and frame-by-frame video measurement.">
+<style>
+  :root{ color-scheme: light; --ink:#222; --muted:#555; --rule:#d0d0d0; --navy:#1f3b63; --light:#f3f5f8; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:50px}
+  body{margin:0; background:#fff; color:var(--ink); font:15.5px/1.65 Arial, Helvetica, sans-serif}
+  a{color:var(--navy)} a:hover{text-decoration:none}
+  .wrap{max-width:980px; margin:0 auto; padding:0 24px}
+  .strip{background:var(--navy); color:#fff; font-size:13px}
+  .strip .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 20px; padding-top:7px; padding-bottom:7px}
+  .strip a{color:#fff; text-decoration:none} .strip a:hover{text-decoration:underline}
+  header{padding:28px 0 18px; border-bottom:1px solid var(--rule)}
+  .crumb{font-size:13px; color:var(--muted); margin-bottom:10px}
+  h1{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:30px; line-height:1.25; margin:0 0 10px; color:var(--navy)}
+  .meta{color:var(--muted); margin:0 0 14px}
+  .actions a{display:inline-block; margin:0 8px 8px 0; padding:6px 14px; border:1px solid var(--navy); font-size:14px; text-decoration:none}
+  .actions a.solid{background:var(--navy); color:#fff}
+  .actions a:hover{background:var(--light)} .actions a.solid:hover{background:#2b4f82}
+  nav{position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--rule)}
+  nav .wrap{display:flex; flex-wrap:wrap}
+  nav a{padding:9px 11px; font-size:14px; text-decoration:none; color:var(--ink)}
+  nav a:hover{background:var(--light); color:var(--navy)}
+  section{padding:24px 0 6px}
+  h2{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:22px; color:var(--navy); margin:0 0 12px; padding-bottom:6px; border-bottom:1px solid var(--rule)}
+  h3{font-size:16px; margin:18px 0 6px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px} li{margin:4px 0}
+  .keys{display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--rule); margin:4px 0 14px}
+  .keys div{padding:12px 14px; border-right:1px solid var(--rule)}
+  .keys div:last-child{border-right:0}
+  .keys b{display:block; font-family:Georgia, serif; font-weight:normal; font-size:23px; color:var(--navy); line-height:1.2}
+  .keys span{font-size:13px; color:var(--muted)}
+  figure{margin:16px 0 20px; text-align:center}
+  figure img{max-width:100%; height:auto; border:1px solid var(--rule); cursor:zoom-in}
+  figcaption{font-size:13.5px; color:var(--muted); margin-top:6px; text-align:left}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start}
+  .two figure{margin:8px 0}
+  .three{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start}
+  .three figure{margin:8px 0}
+  table{width:100%; border-collapse:collapse; margin:4px 0 14px; font-size:14px}
+  th,td{border:1px solid var(--rule); padding:7px 9px; text-align:left; vertical-align:top}
+  th{background:var(--light)}
+  td.n{text-align:right; white-space:nowrap}
+  tr.ok td{background:#f1f8f1} tr.bad td{background:#fbf0f0}
+  .scroll{overflow-x:auto}
+  .eq{font-family:Georgia, serif; font-size:16px; text-align:center; margin:10px 0 14px}
+  .note{background:var(--light); border-left:3px solid var(--navy); padding:10px 14px; font-size:14.5px; margin:8px 0 14px}
+  .stage{display:inline-block; font-size:12px; font-weight:bold; color:var(--navy); border:1px solid var(--navy); padding:0 6px; margin-right:6px; vertical-align:2px}
+  #zoom{position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; z-index:20; cursor:zoom-out; padding:20px}
+  #zoom img{max-width:100%; max-height:100%; background:#fff}
+  #zoom.on{display:flex}
+  footer{margin-top:30px; border-top:2px solid var(--navy); background:var(--light); font-size:14px}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:18px; padding-bottom:22px}
+  @media (max-width:760px){
+    .keys{grid-template-columns:1fr 1fr} .keys div:nth-child(2){border-right:0}
+    .keys div:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+    .two,.three{grid-template-columns:1fr}
+    h1{font-size:25px}
+    nav{position:static}
+  }
+  figure video{width:100%; height:auto; display:block; border:1px solid var(--rule); background:#000}
+  .phones{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; align-items:start}
+  .phones img{border-radius:10px}
+  @media (max-width:700px){ .phones{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+
+<div class="strip">
+  <div class="wrap">
+    <a href="../index.html">← Bhargab Gogoi · Home</a>
+    <a href="../index.html#projects">All projects</a>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Home</a> › <a href="../index.html#projects">Projects</a> › PLC blinking light</div>
+    <h1>PLC-Based Blinking Light Control on a Siemens S7-400</h1>
+    <p class="meta">Bhargab Gogoi, with Biplop Hagjer, Kaustav Devgan, Mituraj Baishya, Nitumani Bharali and Pallab Sonowal<br>
+      Academic internship, Tool Room &amp; Training Centre (TRTC), Guwahati · 2023<br>
+      Siemens S7-400 (CPU 412-2 PN) · Ladder logic (LAD) · SIMATIC Manager · S5 timers · 24 V relay · 100 W lamp</p>
+    <div class="actions">
+      <a class="solid" href="https://github.com/bg0710/plc-blinking-light-control-s7-400" target="_blank" rel="noopener">Code on GitHub</a>
+      <a href="https://github.com/bg0710/plc-blinking-light-control-s7-400/blob/main/docs/PLC_Blinking_Light_Technical_Report.pdf" target="_blank" rel="noopener">Technical report (PDF)</a>
+      <a href="#verify">Timing check</a>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#hardware">Hardware</a>
+    <a href="#ladder">Ladder logic</a>
+    <a href="#verify">Verification</a>
+    <a href="#notes">Design notes</a>
+    <a href="#exercises">Exercises</a>
+    <a href="#takeaways">Takeaways</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <p>Three switches on a Siemens S7-400 training panel select how a 100 W bulb behaves: steady ON, slow blink or fast blink. A fourth input stops everything. The program is a single ladder network built from interlocking contacts, memory bits and three kinds of S5 timer. The PLC output switches the bulb through a 24 V relay. We built this on real hardware as the project at the end of our internship.</p>
+    <div class="keys">
+      <div><b>3</b><span>modes + stop input</span></div>
+      <div><b>6</b><span>S5 timers (S_ODT, S_ODTS, S_PULSE)</span></div>
+      <div><b>2.50 s / 1.00 s</b><span>slow / fast period, measured</span></div>
+      <div><b>±30 ms</b><span>measured vs designed edges</span></div>
+    </div>
+    <div class="two">
+      <figure><img src="img/plc-blinker/setup_running.jpg" alt="S7-400 panel, programming PC and lit bulb" loading="lazy">
+        <figcaption><b>Figure 1.</b> The S7-400 panel (left), the programming PC and the bulb.</figcaption></figure>
+      <figure><video src="img/plc-blinker/blink_demo.mp4" poster="img/plc-blinker/blink_demo_poster.jpg" controls muted loop playsinline preload="metadata"></video>
+        <figcaption><b>Clip 1.</b> Running on the hardware: steady ON, then slow blink, then fast blink.</figcaption></figure>
+    </div>
+    <div class="scroll"><table>
+      <tr><th>Input</th><th>Mode</th><th>Lamp (Q0.0)</th></tr>
+      <tr><td>I0.1, switch 1 (2 and 3 off)</td><td>Steady</td><td>ON</td></tr>
+      <tr><td>I0.2, switch 2 (3 off)</td><td>Slow blink</td><td>1.5 s on / 1.0 s off</td></tr>
+      <tr><td>I0.3, switch 3</td><td>Fast blink</td><td>0.5 s on / 0.5 s off</td></tr>
+      <tr><td>I0.0</td><td>Stop</td><td>OFF, overrides all modes</td></tr>
+    </table></div>
+  </section>
+
+  <section id="hardware">
+    <h2>Hardware</h2>
+    <div class="three">
+      <figure><img src="img/plc-blinker/plc_panel.jpg" alt="S7-400 stand-alone panel" loading="lazy"><figcaption><b>Figure 2.</b> S7-400 stand-alone panel.</figcaption></figure>
+      <figure><img src="img/plc-blinker/panel_io.jpg" alt="Panel I/O sockets" loading="lazy"><figcaption><b>Figure 3.</b> Digital I/O brought out to 4 mm sockets.</figcaption></figure>
+      <figure><img src="img/plc-blinker/pc_and_relay.jpg" alt="PC, relay and bulb" loading="lazy"><figcaption><b>Figure 4.</b> SIMATIC Manager on the PC, with the relay and bulb on the desk.</figcaption></figure>
+    </div>
+    <div class="two">
+      <div class="scroll"><table>
+        <tr><th colspan="2">HW Config</th></tr>
+        <tr><td>Rack</td><td>UR2 (6ES7400-1JA01)</td></tr>
+        <tr><td>Power supply</td><td>PS 407 10A</td></tr>
+        <tr><td>CPU</td><td>CPU 412-2 PN, V6.0</td></tr>
+        <tr><td>Digital in</td><td>DI 16 × UC 24 V</td></tr>
+        <tr><td>Digital out</td><td>DO 16 × DC 24 V / 2 A</td></tr>
+        <tr><td>Analog</td><td>AI 8 × 13 bit, AO 8 × 13 bit (not used)</td></tr>
+      </table></div>
+      <figure style="margin-top:4px"><img src="img/plc-blinker/relay_wiring.jpg" alt="Relay socket wiring" loading="lazy">
+        <figcaption><b>Figure 5.</b> The relay socket. Q0.0 drives the 24 V coil, and the contact switches the 230 V bulb, which keeps mains off the PLC output.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="ladder">
+    <h2>Ladder logic</h2>
+    <figure style="max-width:760px;margin-left:auto;margin-right:auto"><img src="img/plc-blinker/ladder_network1.png" alt="OB1 Network 1 BLINKER" loading="lazy">
+      <figcaption><b>Figure 6.</b> OB1 Network 1 (BLINKER), as printed from SIMATIC Manager.</figcaption></figure>
+    <p>Every branch sits behind an NC contact on I0.0, so turning I0.0 on stops the lamp. Interlocking NC contacts set the priority: switch 3 overrides switch 2, which overrides switch 1. Switch 1 alone sets M0.0. Each blinker is a loop of three timers:</p>
+    <ol>
+      <li><b>S_ODT</b> (on-delay) times the <em>OFF</em> period. When it finishes, its output (M0.1 or M0.3) lights the lamp.</li>
+      <li>That output starts an <b>S_ODTS</b> (retentive on-delay), which times the <em>ON</em> period.</li>
+      <li>An <b>S_PULSE</b> then gives a one-scan pulse (M0.2 or M0.4). The pulse resets both timers, so the lamp goes off and the loop restarts.</li>
+    </ol>
+    <div class="scroll"><table>
+      <tr><th>Mode</th><th>OFF time</th><th>ON time</th><th>Reset pulse</th></tr>
+      <tr><td>Slow</td><td>T1 S_ODT, 1.0 s</td><td>T3 S_ODTS, 1.5 s</td><td>T4 S_PULSE → M0.2</td></tr>
+      <tr><td>Fast</td><td>T5 S_ODT, 0.5 s</td><td>T7 S_ODTS, 0.5 s</td><td>T8 S_PULSE → M0.4</td></tr>
+    </table></div>
+    <p class="eq">Q0.0 = M0.0 ∨ M0.1 ∨ M0.3</p>
+  </section>
+
+  <section id="verify">
+    <h2>Verification</h2>
+    <h3><span class="stage">1</span>Scan-cycle simulation</h3>
+    <p>I rewrote the network in Python, rung by rung, with STEP 7's S5-timer behaviour, and ran it on a 1 ms scan. In slow mode the simulated lamp is on 1.502 s and off 1.001 s. In fast mode it is on 0.501 s and off 0.501 s. The extra millisecond is the one scan in which the reset pulse is active.</p>
+    <figure><img src="img/plc-blinker/sim_modes.png" alt="Simulated lamp output" loading="lazy">
+      <figcaption><b>Figure 7.</b> Simulated Q0.0 as the inputs step through the modes.</figcaption></figure>
+    <h3><span class="stage">2</span>Measured on the hardware</h3>
+    <p>From the 60 fps demo clip, I tracked the bulb frame by frame: crop a window around it, count the bright pixels in each frame, and threshold the count into ON/OFF.</p>
+    <figure><img src="img/plc-blinker/video_measured.png" alt="Lamp state measured from video" loading="lazy">
+      <figcaption><b>Figure 8.</b> Lamp state measured from Clip 1. Grey: brightness around the bulb. Red: detected ON/OFF.</figcaption></figure>
+    <div class="scroll"><table>
+      <tr><th>Mode</th><th>Designed</th><th>Simulated</th><th>Measured (video)</th></tr>
+      <tr class="ok"><td>Slow</td><td>1.5 s on / 1.0 s off</td><td>1.502 / 1.001 s</td><td>1.47–1.48 / 1.02–1.03 s</td></tr>
+      <tr class="ok"><td>Fast</td><td>0.5 s on / 0.5 s off</td><td>0.501 / 0.501 s</td><td>0.47–0.48 / 0.52–0.53 s</td></tr>
+    </table></div>
+    <p>The periods (2.50 s and 1.00 s) match the design to within one video frame. The ON times read 20–30 ms short and the OFF times the same amount long. This is the filament, not the PLC: when the relay closes, the tungsten takes a moment to heat up past the threshold, but it goes dark almost at once when the relay opens.</p>
+  </section>
+
+  <section id="notes">
+    <h2>Design notes</h2>
+    <ul>
+      <li><b>Fail-safe stop:</b> the program stops on I0.0 = 1. Wiring an NC push-button to the input and using an NO contact in the program would make a broken wire stop the lamp too.</li>
+      <li><b>Simpler blinker:</b> the S_PULSE stage only produces a one-scan reset. Two on-delay timers that reset each other would do the same job, and so would the CPU's clock-memory byte if a 50 % duty cycle is enough.</li>
+      <li><b>Relay rating:</b> an incandescent bulb draws several times its running current at switch-on, so a permanent version needs a contact rated for that inrush.</li>
+    </ul>
+  </section>
+
+  <section id="exercises">
+    <h2>Internship exercises</h2>
+    <p>Before the project we solved ladder exercises on the same S7-400. The SIMATIC printouts are in the repo:</p>
+    <div class="scroll"><table>
+      <tr><th>Topic</th><th>What the programs do</th><th>Networks</th></tr>
+      <tr><td><a href="https://github.com/bg0710/plc-blinking-light-control-s7-400/blob/main/exercises/01_no_nc_contacts.pdf" target="_blank" rel="noopener">NO / NC contacts</a></td><td>Lamp logic, car door / seat-belt interlock, individually switched fans</td><td class="n">21</td></tr>
+      <tr><td><a href="https://github.com/bg0710/plc-blinking-light-control-s7-400/blob/main/exercises/02_latching.pdf" target="_blank" rel="noopener">Latching</a></td><td>Start/stop motor, conveyor from four push-buttons, multi-station fan</td><td class="n">7</td></tr>
+      <tr><td><a href="https://github.com/bg0710/plc-blinking-light-control-s7-400/blob/main/exercises/03_memory_bits.pdf" target="_blank" rel="noopener">Memory bits</a></td><td>Holding states in M bits</td><td class="n">5</td></tr>
+      <tr><td><a href="https://github.com/bg0710/plc-blinking-light-control-s7-400/blob/main/exercises/04_comparators.pdf" target="_blank" rel="noopener">Comparators</a></td><td>MOVE and byte comparisons (==, &lt;&gt;, &gt;, &gt;=, &lt;, &lt;=)</td><td class="n">15</td></tr>
+      <tr><td><a href="https://github.com/bg0710/plc-blinking-light-control-s7-400/blob/main/exercises/05_counters.pdf" target="_blank" rel="noopener">Counters</a></td><td>Up/down counters with comparisons, such as starting a machine and room occupancy</td><td class="n">15</td></tr>
+      <tr><td><a href="https://github.com/bg0710/plc-blinking-light-control-s7-400/blob/main/exercises/06_timers.pdf" target="_blank" rel="noopener">Timers</a></td><td>Pulse, extended pulse, on-delay, retentive and off-delay timers</td><td class="n">20</td></tr>
+    </table></div>
+  </section>
+
+  <section id="takeaways">
+    <h2>Takeaways</h2>
+    <ul>
+      <li>The full SIMATIC Manager workflow on real hardware: HW Config, LAD programming, download and online monitoring.</li>
+      <li>Combining interlocks, memory bits and different timer types into one working sequence.</li>
+      <li>Checking a PLC program twice, once in simulation and once by measuring the real output, and explaining the small difference between them.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>Bhargab Gogoi</strong> · M.Tech – Smart Electric Grid, NIT Warangal · <a href="mailto:gogoibhargab77@gmail.com">gogoibhargab77@gmail.com</a></div>
+    <div><a href="../index.html#projects">← Back to projects</a></div>
+  </div>
+</footer>
+
+<div id="zoom" aria-hidden="true"><img alt=""></div>
+<script>
+  {
+    const z = document.getElementById('zoom'), zi = z.querySelector('img');
+    document.querySelectorAll('figure img').forEach(im => im.addEventListener('click', () => {
+      zi.src = im.src; zi.alt = im.alt; z.classList.add('on');
+    }));
+    z.addEventListener('click', () => z.classList.remove('on'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') z.classList.remove('on'); });
+  }
+</script>
+</body>
+</html>
