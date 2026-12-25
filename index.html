@@ -112,11 +112,15 @@
         <div class="plinks"><a href="projects/three-vsc.html">[Details]</a><a href="https://github.com/bg0710/Three-VSC-Microgrid-Droop-Control" target="_blank" rel="noopener">[Code]</a></div>
       </li>
       <li>
-        <span class="ptitle">Bidirectional Buck–Boost Converter for EV Battery Charging</span><br>
-        <span class="ptools">MATLAB, Simulink, PI Control, Battery SOC</span>
+        <span class="ptitle">Bidirectional EV Charger: G2V, V2G and Vehicle-to-Home (V2H) Storage</span><br>
+        <span class="ptools">MATLAB, Simulink, Simscape Electrical, Bidirectional DC–DC, PR Control, LCL Filter, DC-Link Control</span>
         <ul>
-          <li>PI battery-current and DC-link voltage loops for a bidirectional buck-boost converter with SOC monitoring and charge/discharge mode switching (detailed write-up in progress).</li>
+          <li>Built in three stages with switched models at 10 kHz: bidirectional buck–boost converter, active front end for G2V/V2G, and vehicle-to-home storage with rooftop PV.</li>
+          <li>Battery current tracked in both directions within about 1 ms, at about 99 % efficiency.</li>
+          <li>Grid power reversed from −3.95 kW (G2V) to +3.82 kW (V2G) in about one cycle at unity power factor; grid-current THD 1.40 % / 1.66 %.</li>
+          <li>In V2H mode the battery holds the 800 V DC link within ±2 V and automatically covers the gap between solar output and grid demand.</li>
         </ul>
+        <div class="plinks"><a href="projects/ev-charger.html">[Details]</a><a href="https://github.com/bg0710/Bidirectional-EV-Charger-G2V-V2G-V2H" target="_blank" rel="noopener">[Code]</a></div>
       </li>
       <li>
         <span class="ptitle">Coordinate-Transformed Fast Decoupled Load Flow for an 11 kV Radial Feeder</span><br>

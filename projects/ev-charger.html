@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bidirectional EV Charger: G2V, V2G and V2H | Bhargab Gogoi</title>
+<meta name="description" content="Single-phase bidirectional EV charger in three stages: bidirectional DC-DC converter, G2V/V2G active front end with LCL and PR control, and vehicle-to-home storage in MATLAB/Simulink.">
+<style>
+  :root{ color-scheme: light; --ink:#222; --muted:#555; --rule:#d0d0d0; --navy:#1f3b63; --light:#f3f5f8; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:50px}
+  body{margin:0; background:#fff; color:var(--ink); font:15.5px/1.65 Arial, Helvetica, sans-serif}
+  a{color:var(--navy)} a:hover{text-decoration:none}
+  .wrap{max-width:980px; margin:0 auto; padding:0 24px}
+  .strip{background:var(--navy); color:#fff; font-size:13px}
+  .strip .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 20px; padding-top:7px; padding-bottom:7px}
+  .strip a{color:#fff; text-decoration:none} .strip a:hover{text-decoration:underline}
+  header{padding:28px 0 18px; border-bottom:1px solid var(--rule)}
+  .crumb{font-size:13px; color:var(--muted); margin-bottom:10px}
+  h1{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:30px; line-height:1.25; margin:0 0 10px; color:var(--navy)}
+  .meta{color:var(--muted); margin:0 0 14px}
+  .actions a{display:inline-block; margin:0 8px 8px 0; padding:6px 14px; border:1px solid var(--navy); font-size:14px; text-decoration:none}
+  .actions a.solid{background:var(--navy); color:#fff}
+  .actions a:hover{background:var(--light)} .actions a.solid:hover{background:#2b4f82}
+  nav{position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--rule)}
+  nav .wrap{display:flex; flex-wrap:wrap}
+  nav a{padding:9px 11px; font-size:14px; text-decoration:none; color:var(--ink)}
+  nav a:hover{background:var(--light); color:var(--navy)}
+  section{padding:24px 0 6px}
+  h2{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:22px; color:var(--navy); margin:0 0 12px; padding-bottom:6px; border-bottom:1px solid var(--rule)}
+  h3{font-size:16px; margin:18px 0 6px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px} li{margin:4px 0}
+  .keys{display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--rule); margin:4px 0 14px}
+  .keys div{padding:12px 14px; border-right:1px solid var(--rule)}
+  .keys div:last-child{border-right:0}
+  .keys b{display:block; font-family:Georgia, serif; font-weight:normal; font-size:23px; color:var(--navy); line-height:1.2}
+  .keys span{font-size:13px; color:var(--muted)}
+  figure{margin:16px 0 20px; text-align:center}
+  figure img{max-width:100%; height:auto; border:1px solid var(--rule); cursor:zoom-in}
+  figcaption{font-size:13.5px; color:var(--muted); margin-top:6px; text-align:left}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start}
+  .two figure{margin:8px 0}
+  .three{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start}
+  .three figure{margin:8px 0}
+  table{width:100%; border-collapse:collapse; margin:4px 0 14px; font-size:14px}
+  th,td{border:1px solid var(--rule); padding:7px 9px; text-align:left; vertical-align:top}
+  th{background:var(--light)}
+  td.n{text-align:right; white-space:nowrap}
+  tr.ok td{background:#f1f8f1} tr.bad td{background:#fbf0f0}
+  .scroll{overflow-x:auto}
+  .eq{font-family:Georgia, serif; font-size:16px; text-align:center; margin:10px 0 14px}
+  .note{background:var(--light); border-left:3px solid var(--navy); padding:10px 14px; font-size:14.5px; margin:8px 0 14px}
+  .stage{display:inline-block; font-size:12px; font-weight:bold; color:var(--navy); border:1px solid var(--navy); padding:0 6px; margin-right:6px; vertical-align:2px}
+  #zoom{position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; z-index:20; cursor:zoom-out; padding:20px}
+  #zoom img{max-width:100%; max-height:100%; background:#fff}
+  #zoom.on{display:flex}
+  footer{margin-top:30px; border-top:2px solid var(--navy); background:var(--light); font-size:14px}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:18px; padding-bottom:22px}
+  @media (max-width:760px){
+    .keys{grid-template-columns:1fr 1fr} .keys div:nth-child(2){border-right:0}
+    .keys div:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+    .two,.three{grid-template-columns:1fr}
+    h1{font-size:25px}
+    nav{position:static}
+  }
+</style>
+</head>
+<body>
+
+<div class="strip">
+  <div class="wrap">
+    <a href="../index.html">← Bhargab Gogoi · Home</a>
+    <a href="../index.html#projects">All projects</a>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Home</a> › <a href="../index.html#projects">Projects</a> › Bidirectional EV charger</div>
+    <h1>Bidirectional EV Charger: G2V, V2G and Vehicle-to-Home (V2H) Storage</h1>
+    <p class="meta">Bhargab Gogoi · M.Tech (Smart Electric Grid), NIT Warangal · 2026<br>
+      MATLAB · Simulink · Simscape Electrical (Specialized Power Systems)</p>
+    <div class="actions">
+      <a class="solid" href="https://github.com/bg0710/Bidirectional-EV-Charger-G2V-V2G-V2H" target="_blank" rel="noopener">Code on GitHub</a>
+      <a href="https://github.com/bg0710/Bidirectional-EV-Charger-G2V-V2G-V2H/blob/main/docs/Bidirectional_EV_Charger_Technical_Report.pdf" target="_blank" rel="noopener">Technical report (PDF)</a>
+      <a href="#s2">G2V ↔ V2G reversal</a>
+      <a href="#s3">Home storage</a>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#s1">1 · Bidirectional DC–DC</a>
+    <a href="#s2">2 · G2V and V2G</a>
+    <a href="#s3">3 · V2H storage</a>
+    <a href="#takeaways">Takeaways</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <div class="keys">
+      <div><b>−3.95 → +3.82 kW</b><span>grid power reverses from charging (G2V) to feeding back (V2G) in about one cycle</span></div>
+      <div><b>≈ 99 %</b><span>bidirectional DC–DC efficiency, in both buck (charge) and boost (discharge) modes</span></div>
+      <div><b>1.40 / 1.66 %</b><span>grid-current THD in G2V / V2G at unity power factor (limit 5 %)</span></div>
+      <div><b>± 2 V</b><span>DC-link deviation while the car battery buffers solar output against grid demand</span></div>
+    </div>
+    <p>A bidirectional charger lets an EV battery act both as a load and as an energy source. A single-phase charger has two power stages that share a DC link:</p>
+    <ul>
+      <li><strong>AC–DC stage:</strong> an H-bridge with an LCL filter, working as an active rectifier when charging and as an inverter when discharging.</li>
+      <li><strong>DC–DC stage:</strong> a bidirectional buck–boost converter, which sets the battery current.</li>
+    </ul>
+    <p>This project builds the charger in three stages, each adding one function. Every model is a switched model at 10 kHz, solved with a 1 µs step. The grid interface (LCL filter, PR current control, PLL, grid-voltage feedforward) is reused from the <a href="pv-inverter.html">single-phase PV inverter</a>, where it was designed and validated.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Stage</th><th>What is added</th><th>Question</th><th>Main result</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Bidirectional DC–DC converter + Li-ion battery</td><td>Can one converter control battery current both ways?</td><td>≈ 1 ms response, 1.5 A ripple, ≈ 99 % efficiency</td></tr>
+        <tr><td>2</td><td>Active front end on the grid</td><td>Can power flow reverse smoothly?</td><td>3.9 kW G2V ↔ V2G in ≈ 1 cycle, unity PF, THD 1.40 / 1.66 %</td></tr>
+        <tr><td>3</td><td>PV source; battery holds the DC link</td><td>Can the car battery buffer a solar home?</td><td>Battery supplies exactly P<sub>pv</sub> − P<sub>grid</sub>; V<sub>dc</sub> within ± 2 V</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="s1">
+    <h2><span class="stage">Stage 1</span>Bidirectional DC–DC Converter</h2>
+    <p>A MOSFET half-bridge connects an 800 V bus to a 360 V, 150 Ah Li-ion battery through L = 13 mH, with a 2 µF filter capacitor at the battery. The two switches are gated in complement, so the same circuit is a buck converter when charging and a boost converter when discharging. The inductor current is regulated by a PI controller with duty feedforward:</p>
+    <p class="eq">D = sat<sub>[0.02, 0.98]</sub>( V<sub>bat</sub>/V<sub>dc</sub> + PI(I<sub>ref</sub> − i<sub>L</sub>) ), &nbsp; K<sub>p</sub> = 0.05, K<sub>i</sub> = 15</p>
+    <p>The plant gain is V<sub>dc</sub>/L ≈ 61.5 kA/s per unit duty, so K<sub>p</sub> = 0.05 puts the loop crossover near 500 Hz. The test reference is +20 A (charge), then −20 A at 0.5 s (discharge), then +10 A at 1.0 s.</p>
+    <figure style="max-width:820px;margin-left:auto;margin-right:auto"><img src="img/ev-charger/01_stage1_model.png" alt="Stage 1 Simulink model" loading="lazy"><figcaption><b>Fig. 1.</b> 800 V bus, MOSFET half-bridge, inductor, battery filter capacitor and Li-ion battery; current loop with duty feedforward; power and efficiency measurement.</figcaption></figure>
+    <div class="two">
+      <figure><img src="img/ev-charger/02_stage1_vbat_iref_ibat_soc.png" alt="Battery voltage, current and SOC" loading="lazy"><figcaption><b>Fig. 2.</b> Battery voltage, I<sub>ref</sub> and I<sub>bat</sub> (+20 → −20 → +10 A), and SOC rising, falling and rising as clean ramps.</figcaption></figure>
+      <figure><img src="img/ev-charger/03_stage1_zoom_ibat_d_pwm.png" alt="Zoom on current, duty and PWM" loading="lazy"><figcaption><b>Fig. 3.</b> 1 ms zoom: a clean 1.5 A triangle (19.25–20.75 A), duty around 0.49, and one PWM pulse per period.</figcaption></figure>
+    </div>
+    <div class="two">
+      <figure><img src="img/ev-charger/04_stage1_power_efficiency.png" alt="Power and efficiency" loading="lazy"><figcaption><b>Fig. 4.</b> Averaged DC-bus and battery power (≈ ± 7.75 kW, then 3.9 kW) and efficiency ≈ 99 % in both directions. The dips are the zero crossings at each reversal.</figcaption></figure>
+      <div>
+        <p><strong>Fixes made along the way:</strong></p>
+        <ul>
+          <li><strong>Start-up spike of −800 A:</strong> without the feedforward, the duty started at 0 and the lower switch shorted the battery through L.</li>
+          <li><strong>K<sub>p</sub> = 1:</strong> the crossover would have been above the switching frequency.</li>
+          <li><strong>Numerical oscillation (Fig. 5):</strong> the current was first measured on the battery side of C<sub>b</sub>. That branch has a 48 ns time constant (C<sub>b</sub> with the battery's 0.024 Ω), which the 1 µs solver can't resolve, and the loop amplified the resulting oscillation. Measuring the inductor current fixed it.</li>
+          <li><strong>SOC lag:</strong> the battery's 1 s response time smoothed and delayed the SOC curve.</li>
+        </ul>
+      </div>
+    </div>
+    <figure style="max-width:760px;margin-left:auto;margin-right:auto"><img src="img/ev-charger/05_stage1_numerical_oscillation_before_fix.png" alt="Numerical oscillation before the fix" loading="lazy"><figcaption><b>Fig. 5.</b> Before the fix: a step-to-step oscillation after each switching edge, with extra PWM edges, caused by measuring across a stiff capacitor branch.</figcaption></figure>
+  </section>
+
+  <section id="s2">
+    <h2><span class="stage">Stage 2</span>EV Charger: G2V and V2G</h2>
+    <p>The Stage 1 converter and battery connect, unchanged, to an 800 V, 3000 µF DC link held by an active front end: an H-bridge at 10 kHz, the LCL filter (3 mH / 10 µF + 5 Ω / 1 mH), a PLL, and PR current control with grid-voltage feedforward. The grid-current amplitude comes from a DC-link PI plus a battery-power feedforward:</p>
+    <p class="eq">Î* = −2V<sub>bat</sub>I<sub>bat</sub>/V̂<sub>g</sub> + PI(V<sub>dc</sub> − 800) &nbsp;[K<sub>p</sub> 0.4, K<sub>i</sub> 2, ±10 A], &nbsp;&nbsp; i* = Î* sin θ</p>
+    <p>When charging, the feedforward is negative, so the bridge draws power from the grid. When discharging it's positive. The battery reference is <strong>+10 A (G2V) until 0.8 s, then −10 A (V2G)</strong>, in a single run.</p>
+    <figure style="max-width:860px;margin-left:auto;margin-right:auto"><img src="img/ev-charger/06_stage2_model.png" alt="Stage 2 Simulink model" loading="lazy"><figcaption><b>Fig. 6.</b> Battery and bidirectional DC–DC (left), the 800 V DC link, the H-bridge with LCL filter and grid (centre), and the PR current loop and DC-voltage loop with battery-power feedforward (bottom).</figcaption></figure>
+    <div class="two">
+      <figure><img src="img/ev-charger/09_stage2_pq.png" alt="Grid active and reactive power" loading="lazy"><figcaption><b>Fig. 7.</b> Grid power: ≈ −3.95 kW (drawn, G2V), then ≈ +3.82 kW (delivered, V2G) after 0.8 s. Q ≈ 0 in both modes.</figcaption></figure>
+      <figure><img src="img/ev-charger/07_stage2_vinv_vf_vg_ig.png" alt="Voltages and grid current" loading="lazy"><figcaption><b>Fig. 8.</b> The grid current (blue) is in antiphase with v<sub>g</sub> until 0.8 s (rectifier) and in phase after it (inverter).</figcaption></figure>
+      <figure><img src="img/ev-charger/10_stage2_vdc.png" alt="DC-link voltage" loading="lazy"><figcaption><b>Fig. 9.</b> V<sub>dc</sub> stays at 800 V through the reversal, dipping by only about 4 V. The visible wave is the 100 Hz single-phase ripple (about 5 V peak-to-peak).</figcaption></figure>
+      <figure><img src="img/ev-charger/11_stage2_battery.png" alt="Battery voltage, current and SOC" loading="lazy"><figcaption><b>Fig. 10.</b> I<sub>bat</sub> goes from +10 to −10 A within milliseconds; the SOC rises, then falls.</figcaption></figure>
+    </div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th></th><th>G2V (0.2–0.8 s)</th><th>V2G (0.9–2.0 s)</th></tr></thead>
+      <tbody>
+        <tr><td>Battery power</td><td>≈ +3.87 kW</td><td>≈ −3.87 kW</td></tr>
+        <tr class="ok"><td>Grid power P</td><td><strong>≈ −3.95 kW</strong> (drawn)</td><td><strong>≈ +3.82 kW</strong> (delivered)</td></tr>
+        <tr><td>Grid current peak</td><td>24.1 A</td><td>23.5 A</td></tr>
+        <tr class="ok"><td>Grid-current THD</td><td><strong>1.40 %</strong></td><td><strong>1.66 %</strong></td></tr>
+        <tr><td>End-to-end efficiency</td><td>≈ 98 %</td><td>≈ 98.7 %</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="two">
+      <figure><img src="img/ev-charger/12_stage2_fft_g2v.png" alt="Grid current spectrum in G2V" loading="lazy"><figcaption><b>Fig. 11.</b> Grid-current spectrum in G2V: THD 1.40 %.</figcaption></figure>
+      <figure><img src="img/ev-charger/13_stage2_fft_v2g.png" alt="Grid current spectrum in V2G" loading="lazy"><figcaption><b>Fig. 12.</b> Grid-current spectrum in V2G: THD 1.66 %.</figcaption></figure>
+    </div>
+    <ul>
+      <li><strong>The battery-power feedforward is what keeps the DC link steady.</strong> The grid side learns about the reversal the moment the battery current changes, so the PI only has to trim losses.</li>
+      <li><strong>The THD stays close to the PV inverter's (1.28–1.44 %)</strong>, even though the DC link is twice as high.</li>
+    </ul>
+    <div class="note"><strong>Lesson from a first version:</strong> an earlier version controlled the battery block's own current, which is positive when discharging, so its "charging" run was actually discharging. It also had no feedforward, an undamped filter and untuned loops, and used a 160 V lead-acid battery on a 400 V link. This stage was rebuilt from the validated grid interface and the Stage 1 converter.</div>
+  </section>
+
+  <section id="s3">
+    <h2><span class="stage">Stage 3</span>Vehicle-to-Home (V2H) Storage</h2>
+    <p><strong>The scenario:</strong> the car is plugged in at a home with rooftop solar, and its battery acts as the home's storage. Midday surplus is stored, a cloud is covered, and evening demand is supplied from the battery.</p>
+    <p><strong>The control roles swap</strong>, because in storage the battery is the element that balances supply and demand:</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th></th><th>Stage 2 (charger)</th><th>Stage 3 (V2H storage)</th></tr></thead>
+      <tbody>
+        <tr><td>Holds V<sub>dc</sub> = 800 V</td><td>grid inverter</td><td><strong>battery converter</strong></td></tr>
+        <tr><td>Grid inverter</td><td>regulates V<sub>dc</sub></td><td>follows a power command P*</td></tr>
+        <tr><td>Battery current</td><td>commanded</td><td>set automatically by the V<sub>dc</sub> loop</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="eq">I<sub>bat,ref</sub> = PI(V<sub>dc</sub> − 800) + (P<sub>pv</sub> − P*)/V<sub>bat</sub> &nbsp;[K<sub>p</sub> 0.17, K<sub>i</sub> 1, ±20 A], &nbsp;&nbsp; Î*<sub>grid</sub> = 2P*/V̂<sub>g</sub></p>
+    <ul>
+      <li><strong>The rooftop PV</strong> is modelled as its MPPT output power, a controlled current source P<sub>pv</sub>/V<sub>dc</sub>. MPPT itself is covered in the <a href="pv-inverter.html">PV inverter project</a>.</li>
+      <li><strong>P*</strong> is the net power exchanged with the grid; no separate house load is modelled.</li>
+      <li><strong>Divide-by-zero guard:</strong> the divisors are saturated, because the battery-voltage signal is zero at t = 0.</li>
+    </ul>
+    <figure style="max-width:860px;margin-left:auto;margin-right:auto"><img src="img/ev-charger/14_stage3_model.png" alt="Stage 3 Simulink model" loading="lazy"><figcaption><b>Fig. 13.</b> The PV current source on the DC link, the battery converter with its outer V<sub>dc</sub> loop and feedforward (bottom left), and the grid inverter following a power command (bottom right).</figcaption></figure>
+    <figure style="max-width:860px;margin-left:auto;margin-right:auto"><img src="img/ev-charger/15_stage3_power_balance.png" alt="Power balance" loading="lazy"><figcaption><b>Fig. 14.</b> The key result. PV (yellow), grid command (blue), measured grid power (orange) and battery power (green): at every moment, P<sub>bat</sub> ≈ P<sub>pv</sub> − P<sub>grid</sub>.</figcaption></figure>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Interval</th><th>P<sub>pv</sub></th><th>P* (grid)</th><th>Battery (expected P<sub>pv</sub> − P*)</th><th>I<sub>bat</sub></th></tr></thead>
+      <tbody>
+        <tr><td>0.2–0.6 s · sunny</td><td>2 kW</td><td>1 kW</td><td><strong>+0.95 kW</strong> stores the surplus (+1)</td><td>+2.5 A</td></tr>
+        <tr><td>0.6–1.2 s · cloud</td><td>0.5 kW</td><td>1 kW</td><td><strong>−0.53 kW</strong> covers the gap (−0.5)</td><td>−1.4 A</td></tr>
+        <tr><td>1.2–1.8 s · evening peak</td><td>0</td><td>3 kW</td><td><strong>−3.03 kW</strong> supplies it all (−3)</td><td>−7.8 A</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="two">
+      <figure><img src="img/ev-charger/16_stage3_vdc.png" alt="DC-link voltage held by the battery" loading="lazy"><figcaption><b>Fig. 15.</b> V<sub>dc</sub>, now held by the battery: within ± 0.5 V at 1 kW and ± 2 V at 3 kW. The cloud at 0.6 s causes no visible disturbance.</figcaption></figure>
+      <figure><img src="img/ev-charger/17_stage3_battery.png" alt="Battery current and SOC" loading="lazy"><figcaption><b>Fig. 16.</b> The battery current, set automatically: +2.5 → −1.4 → −7.8 A. The SOC rises, falls slowly, then falls faster.</figcaption></figure>
+      <figure><img src="img/ev-charger/18_stage3_pq.png" alt="Grid power" loading="lazy"><figcaption><b>Fig. 17.</b> Grid P follows the command (1 kW, then 3 kW) and is unaffected by the cloud. Q ≈ 0.</figcaption></figure>
+      <figure><img src="img/ev-charger/20_stage3_fft_3kw.png" alt="Grid current spectrum at 3 kW" loading="lazy"><figcaption><b>Fig. 18.</b> Grid-current spectrum at 3 kW: THD 1.76 %.</figcaption></figure>
+    </div>
+    <div class="two">
+      <figure><img src="img/ev-charger/21_stage3_source_reversed.png" alt="First run with the PV source reversed" loading="lazy"><figcaption><b>Fig. 19.</b> First run, with the PV source connected backwards.</figcaption></figure>
+      <div><p><strong>A diagnostic example.</strong> In the first run, the battery power came out at −3, −1.5 and −3 kW. That only balances if the "PV" was <em>absorbing</em> 2 kW and then 0.5 kW, so the current source had to be connected backwards.</p><p>V<sub>dc</sub> also swung by about ± 40 V, because the feedforward was expecting the opposite sign. Reversing the source fixed both.</p></div>
+    </div>
+  </section>
+
+  <section id="takeaways">
+    <h2>Takeaways</h2>
+    <ol>
+      <li>A half-bridge buck–boost converter with inductor-current PI control and duty feedforward controls the battery current in both directions with about 1 ms response and about 99 % efficiency. The feedback must come from the inductor, not from the battery side of a stiff capacitor branch.</li>
+      <li>With an active front end, reversing only the battery-current reference moves 3.9 kW from G2V to V2G within about one cycle, at unity power factor and 1.4–1.7 % THD. The battery-power feedforward keeps the DC link steady.</li>
+      <li>Swapping the control roles turns the same hardware into Vehicle-to-Home storage. The battery holds the DC link, and it automatically absorbs or supplies the difference between solar output and grid demand.</li>
+    </ol>
+    <p><strong>Next steps:</strong></p>
+    <ul>
+      <li>CC–CV charging with SOC limits</li>
+      <li>Vehicle-to-Load (islanded, voltage-forming) mode</li>
+      <li>a 100 Hz notch in the DC-voltage loop</li>
+      <li>active LCL damping</li>
+      <li>splitting the filter inductors between line and neutral (with earth-leakage modelling) for transformerless operation</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>Bhargab Gogoi</strong> · M.Tech – Smart Electric Grid, NIT Warangal · <a href="mailto:gogoibhargab77@gmail.com">gogoibhargab77@gmail.com</a></div>
+    <div><a href="../index.html#projects">← Back to projects</a></div>
+  </div>
+</footer>
+
+<div id="zoom" aria-hidden="true"><img alt=""></div>
+<script>
+  {
+    const z = document.getElementById('zoom'), zi = z.querySelector('img');
+    document.querySelectorAll('figure img').forEach(im => im.addEventListener('click', () => {
+      zi.src = im.src; zi.alt = im.alt; z.classList.add('on');
+    }));
+    z.addEventListener('click', () => z.classList.remove('on'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') z.classList.remove('on'); });
+  }
+</script>
+</body>
+</html>
