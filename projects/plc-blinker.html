@@ -83,7 +83,7 @@
   <div class="wrap">
     <div class="crumb"><a href="../index.html">Home</a> › <a href="../index.html#projects">Projects</a> › PLC blinking light</div>
     <h1>PLC-Based Blinking Light Control on a Siemens S7-400</h1>
-    <p class="meta">Bhargab Gogoi · Team project, academic internship at Tool Room &amp; Training Centre (TRTC), Guwahati · 2023<br>
+    <p class="meta">Bhargab Gogoi · Academic internship, Tool Room &amp; Training Centre (TRTC), Guwahati · 2023<br>
       Siemens S7-400 (CPU 412-2 PN) · Ladder logic (LAD) · SIMATIC Manager · S5 timers · 24 V relay · 100 W lamp</p>
     <div class="actions">
       <a class="solid" href="https://github.com/bg0710/plc-blinking-light-control-s7-400" target="_blank" rel="noopener">Code on GitHub</a>
@@ -99,6 +99,7 @@
     <a href="#hardware">Hardware</a>
     <a href="#ladder">Ladder logic</a>
     <a href="#verify">Verification</a>
+    <a href="#industry">Industry use</a>
     <a href="#notes">Design notes</a>
     <a href="#exercises">Exercises</a>
     <a href="#takeaways">Takeaways</a>
@@ -109,7 +110,7 @@
 
   <section id="overview">
     <h2>Overview</h2>
-    <p>Three switches on a Siemens S7-400 training panel select how a 100 W bulb behaves: steady ON, slow blink or fast blink. A fourth input stops everything. The program is a single ladder network built from interlocking contacts, memory bits and three kinds of S5 timer. The PLC output switches the bulb through a 24 V relay. We built this on real hardware as the project at the end of our internship.</p>
+    <p>Three switches on a Siemens S7-400 training panel select how a 100 W bulb behaves: steady ON, slow blink or fast blink. A fourth input stops everything. The program is a single ladder network built from interlocking contacts, memory bits and three kinds of S5 timer. The PLC output switches the bulb through a 24 V relay. It was built and run on real hardware as the final project of the internship.</p>
     <div class="keys">
       <div><b>3</b><span>modes + stop input</span></div>
       <div><b>6</b><span>S5 timers (S_ODT, S_ODTS, S_PULSE)</span></div>
@@ -189,6 +190,24 @@
     <p>The periods (2.50 s and 1.00 s) match the design to within one video frame. The ON times read 20–30 ms short and the OFF times the same amount long. This is the filament, not the PLC: when the relay closes, the tungsten takes a moment to heat up past the threshold, but it goes dark almost at once when the relay opens.</p>
   </section>
 
+  <section id="industry">
+    <h2>Where these modes are used in industry</h2>
+    <p>Steady, slow-flashing and fast-flashing lights are the standard vocabulary of machine indicator lamps, stack lights and beacons. The rule of thumb: a steady light shows a state, and a flashing light asks for action, with faster flashing meaning more urgent.</p>
+    <div class="scroll"><table>
+      <tr><th>Mode here</th><th>Typical industrial meaning</th><th>Examples</th></tr>
+      <tr><td>Steady ON</td><td>Normal state, nothing to do</td><td>Machine running, power on, cycle active, green stack light</td></tr>
+      <tr><td>Slow blink</td><td>Attention: a warning or pending condition</td><td>Cycle finished and waiting for the operator, material low, maintenance due, unacknowledged warning</td></tr>
+      <tr><td>Fast blink</td><td>Alarm: act now</td><td>Machine fault or trip, emergency alarm, gas or overtemperature alarm, conveyor or crane about to start</td></tr>
+      <tr><td>Stop (I0.0)</td><td>Overrides every mode</td><td>Emergency-stop or alarm-reset input</td></tr>
+    </table></div>
+    <p>IEC 60073, the standard for indicator coding, gives two flashing rates: slow at 0.4–0.8 Hz and fast at 1.4–2.8 Hz. Measured against it:</p>
+    <ul>
+      <li>The slow mode here flashes at 0.4 Hz (2.5 s period), the bottom of the slow range.</li>
+      <li>The fast mode flashes at 1 Hz, which is still below the fast range. Setting T5 and T7 to 250 ms gives 2 Hz, right in the middle of it, with no other change to the ladder.</li>
+    </ul>
+    <p>A real alarm lamp would also be paired with a horn on a second output, and would latch until an operator acknowledges it.</p>
+  </section>
+
   <section id="notes">
     <h2>Design notes</h2>
     <ul>
@@ -200,7 +219,7 @@
 
   <section id="exercises">
     <h2>Internship exercises</h2>
-    <p>Before the project we solved ladder exercises on the same S7-400. The SIMATIC printouts are in the repo:</p>
+    <p>Before the project, I worked through ladder exercises on the same S7-400. The SIMATIC printouts are in the repo:</p>
     <div class="scroll"><table>
       <tr><th>Topic</th><th>What the programs do</th><th>Networks</th></tr>
       <tr><td><a href="https://github.com/bg0710/plc-blinking-light-control-s7-400/blob/main/exercises/01_no_nc_contacts.pdf" target="_blank" rel="noopener">NO / NC contacts</a></td><td>Lamp logic, car door / seat-belt interlock, individually switched fans</td><td class="n">21</td></tr>
