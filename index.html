@@ -82,15 +82,15 @@
 
   <section id="projects">
     <h2>Projects</h2>
+    <div class="domlinks"><a href="#dom-pe">Power Electronics &amp; EVs</a><a href="#dom-mg">Microgrids &amp; Power Systems</a><a href="#dom-emb">Embedded Systems &amp; Industrial Automation</a><a href="#dom-ai">NLP, Speech &amp; Vision</a></div>
 
-    <h3>Power Electronics, Smart Grid &amp; Microgrids</h3>
+    <h3 class="domain" id="dom-pe">Power Electronics &amp; EVs <span class="count">2 projects</span></h3>
     <ol class="projects">
       <li>
         <span class="ptitle">Bidirectional EV Charger: G2V, V2G and Vehicle-to-Home (V2H) Storage</span><br>
         <span class="ptools">MATLAB, Simulink, Simscape Electrical, Bidirectional DC–DC, PR Control, LCL Filter, DC-Link Control</span>
         <ul>
           <li>Built in three stages with switched models at 10 kHz: bidirectional buck–boost converter, active front end for G2V/V2G, and vehicle-to-home storage with rooftop PV.</li>
-          <li>Battery current tracked in both directions within about 1 ms, at about 99 % efficiency.</li>
           <li>Grid power reversed from −3.95 kW (G2V) to +3.82 kW (V2G) in about one cycle at unity power factor; grid-current THD 1.40 % / 1.66 %.</li>
           <li>In V2H mode the battery holds the 800 V DC link within ±2 V and automatically covers the gap between solar output and grid demand.</li>
         </ul>
@@ -100,13 +100,16 @@
         <span class="ptitle">Single-Phase Grid-Connected PV Inverter: PWM, PR Current Control, LCL Filter and MPPT</span><br>
         <span class="ptools">MATLAB, Simulink, Simscape Electrical, PR Control, PLL, MPPT</span>
         <ul>
-          <li>Built in five stages with a switched 10-kHz IGBT H-bridge: unipolar PWM with LC filter (0.49% voltage THD), then grid connection with a PLL and a proportional-resonant current controller with grid-voltage feedforward; P and Q steps settle in about one cycle.</li>
+          <li>Built in five stages on a switched 10-kHz IGBT H-bridge: unipolar PWM, then grid connection with a PLL and proportional-resonant current control; P and Q steps settle in about one cycle.</li>
           <li>Damped LCL filter (resonance 1.84 kHz) cut grid-current THD from 5.28% with an L filter to 1.28% under the same control.</li>
-          <li>PV array with boost converter and P&amp;O MPPT tracking within ≈1% of maximum power; fixed MPPT sampling, inductor sizing and solver-step errors that had lost ≈40% of the power.</li>
-          <li>Single-stage PV inverter with Incremental-Conductance MPPT and an anti-windup DC-voltage loop: 2.97 kW / 1.50 kW to the grid at 1000 / 500 W/m² (≈99.5% of P<sub>mpp</sub>), unity power factor, THD 1.44% / 2.06% (IEEE 519 limit: 5%).</li>
+          <li>Full PV system with Incremental-Conductance MPPT and an anti-windup DC-link loop: 2.97 kW / 1.50 kW to the grid at 1000 / 500 W/m² (≈99.5% of P<sub>mpp</sub>), unity power factor, THD 1.44% / 2.06% (IEEE 519 limit: 5%).</li>
         </ul>
         <div class="plinks"><a class="btn-details" href="projects/pv-inverter.html">View details →</a></div>
       </li>
+    </ol>
+
+    <h3 class="domain" id="dom-mg">Microgrids &amp; Power Systems <span class="count">3 projects</span></h3>
+    <ol class="projects" start="3">
       <li>
         <span class="ptitle">Small-Signal Stability of PV–BESS Microgrids with Grid-Forming / Grid-Following Inverters</span><br>
         <span class="ptools">M.Tech group term paper, Microgrid Dynamics &amp; Control · MATLAB, Simulink, Simscape Electrical</span>
@@ -121,7 +124,6 @@
         <span class="ptitle">Three-VSC Islanded Microgrid: Droop and Distributed Secondary Control</span><br>
         <span class="ptools">MATLAB, Simulink, Simscape Electrical, Droop Control</span>
         <ul>
-          <li>Switched 10-kHz VSCs with cascaded dq voltage/current PI control, designed by pole–zero cancellation and a 50° phase-margin voltage loop.</li>
           <li>Three VSCs with decentralised P–f and Q–V droop share a 6.3 kW + 1 kVAr load step (0.2–0.6 s) equally in active power; reactive sharing depends on line impedance.</li>
           <li>Scripted droop-gain sweep (10 runs): well damped for m<sub>p</sub> = 5–7×10⁻⁵, unstable from m<sub>p</sub> ≈ 9×10⁻⁵.</li>
           <li>Consensus-based distributed secondary control (no central controller): restores 50.000 Hz and the 311 V average voltage while sharing both P and Q equally (≈ 8.05 kW and ≈ 850 VAr per inverter).</li>
@@ -140,7 +142,7 @@
       </li>
     </ol>
 
-    <h3>Embedded Systems</h3>
+    <h3 class="domain" id="dom-emb">Embedded Systems &amp; Industrial Automation <span class="count">3 projects</span></h3>
     <ol class="projects" start="6">
       <li>
         <span class="ptitle">Dokira: ESP32-S3 Desk Companion with a Phone App</span><br>
@@ -161,10 +163,6 @@
         </ul>
         <div class="plinks"><a class="btn-details" href="projects/alcohol-interlock.html">View details →</a></div>
       </li>
-    </ol>
-
-    <h3>Industrial Automation</h3>
-    <ol class="projects" start="8">
       <li>
         <span class="ptitle">PLC-Based Blinking Light Control System</span><br>
         <span class="ptools">Academic internship, TRTC Guwahati · Siemens S7-400, Ladder Logic, SIMATIC Manager</span>
@@ -176,7 +174,7 @@
       </li>
     </ol>
 
-    <h3>Machine Learning &amp; Signal Processing</h3>
+    <h3 class="domain" id="dom-ai">NLP, Speech &amp; Vision <span class="count">1 project</span></h3>
     <ol class="projects" start="9">
       <li>
         <span class="ptitle">Multimodal NLP-Based News Story Segmentation and Retrieval</span><br>
