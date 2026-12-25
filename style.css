@@ -82,9 +82,13 @@
   .plinks{font-size:13.5px; margin-left:6px} .plinks a{margin-right:6px}
 
   .hl{display:flex; flex-wrap:wrap; border:1px solid var(--rule); background:var(--light); margin:12px 0 14px}
-  .hl div{flex:1 1 200px; padding:9px 13px; font-size:13.5px; color:var(--muted); line-height:1.4}
+  .hl div, .hl a{flex:1 1 200px; padding:9px 13px; font-size:13.5px; color:var(--muted); line-height:1.4}
   .hl b{display:block; color:var(--navy); font-family:Georgia,"Times New Roman",serif; font-size:18px; font-weight:normal; margin-bottom:2px}
 
   .plinks a.btn-details{display:inline-block; margin-top:4px; padding:4px 12px; border:1px solid var(--navy); border-radius:3px;
     background:var(--navy); color:#fff; font-weight:bold; font-size:13.5px; text-decoration:none}
   .plinks a.btn-details:hover{background:#fff; color:var(--navy); text-decoration:none}
+
+.hl a{text-decoration:none; color:var(--muted); transition:background .15s}
+.hl a:hover{background:#e6ebf3}
+.hl a:hover b{text-decoration:underline}
