@@ -85,6 +85,6 @@
   .hl div{flex:1 1 200px; padding:9px 13px; font-size:13.5px; color:var(--muted); line-height:1.4}
   .hl b{display:block; color:var(--navy); font-family:Georgia,"Times New Roman",serif; font-size:18px; font-weight:normal; margin-bottom:2px}
 
-  .plinks a.btn-details{display:inline-block; margin-top:4px; padding:4px 12px; border:1px solid #c9a227; border-radius:3px;
-    background:#fff4c7; color:#5c4500; font-weight:bold; font-size:13.5px; text-decoration:none}
-  .plinks a.btn-details:hover{background:#f7d34a; color:#3d2e00; text-decoration:none}
+  .plinks a.btn-details{display:inline-block; margin-top:4px; padding:4px 12px; border:1px solid var(--navy); border-radius:3px;
+    background:var(--navy); color:#fff; font-weight:bold; font-size:13.5px; text-decoration:none}
+  .plinks a.btn-details:hover{background:#fff; color:var(--navy); text-decoration:none}
