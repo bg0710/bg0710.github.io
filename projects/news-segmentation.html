@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multimodal News Story Segmentation and Retrieval | Bhargab Gogoi</title>
+<meta name="description" content="Pipeline that removes commercials from TV news recordings, cuts at speech pauses, merges clips into stories by named-entity overlap (Whisper + spaCy), summarises with BART and serves a searchable Tkinter story browser.">
+<style>
+  :root{ color-scheme: light; --ink:#222; --muted:#555; --rule:#d0d0d0; --navy:#1f3b63; --light:#f3f5f8; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:50px}
+  body{margin:0; background:#fff; color:var(--ink); font:15.5px/1.65 Arial, Helvetica, sans-serif}
+  a{color:var(--navy)} a:hover{text-decoration:none}
+  .wrap{max-width:980px; margin:0 auto; padding:0 24px}
+  .strip{background:var(--navy); color:#fff; font-size:13px}
+  .strip .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 20px; padding-top:7px; padding-bottom:7px}
+  .strip a{color:#fff; text-decoration:none} .strip a:hover{text-decoration:underline}
+  header{padding:28px 0 18px; border-bottom:1px solid var(--rule)}
+  .crumb{font-size:13px; color:var(--muted); margin-bottom:10px}
+  h1{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:30px; line-height:1.25; margin:0 0 10px; color:var(--navy)}
+  .meta{color:var(--muted); margin:0 0 14px}
+  .actions a{display:inline-block; margin:0 8px 8px 0; padding:6px 14px; border:1px solid var(--navy); font-size:14px; text-decoration:none}
+  .actions a.solid{background:var(--navy); color:#fff}
+  .actions a:hover{background:var(--light)} .actions a.solid:hover{background:#2b4f82}
+  nav{position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--rule)}
+  nav .wrap{display:flex; flex-wrap:wrap}
+  nav a{padding:9px 11px; font-size:14px; text-decoration:none; color:var(--ink)}
+  nav a:hover{background:var(--light); color:var(--navy)}
+  section{padding:24px 0 6px}
+  h2{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:22px; color:var(--navy); margin:0 0 12px; padding-bottom:6px; border-bottom:1px solid var(--rule)}
+  h3{font-size:16px; margin:18px 0 6px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px} li{margin:4px 0}
+  .keys{display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--rule); margin:4px 0 14px}
+  .keys div{padding:12px 14px; border-right:1px solid var(--rule)}
+  .keys div:last-child{border-right:0}
+  .keys b{display:block; font-family:Georgia, serif; font-weight:normal; font-size:23px; color:var(--navy); line-height:1.2}
+  .keys span{font-size:13px; color:var(--muted)}
+  figure{margin:16px 0 20px; text-align:center}
+  figure img{max-width:100%; height:auto; border:1px solid var(--rule); cursor:zoom-in}
+  figcaption{font-size:13.5px; color:var(--muted); margin-top:6px; text-align:left}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start}
+  .two figure{margin:8px 0}
+  .three{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start}
+  .three figure{margin:8px 0}
+  table{width:100%; border-collapse:collapse; margin:4px 0 14px; font-size:14px}
+  th,td{border:1px solid var(--rule); padding:7px 9px; text-align:left; vertical-align:top}
+  th{background:var(--light)}
+  td.n{text-align:right; white-space:nowrap}
+  tr.ok td{background:#f1f8f1} tr.bad td{background:#fbf0f0}
+  .scroll{overflow-x:auto}
+  .eq{font-family:Georgia, serif; font-size:16px; text-align:center; margin:10px 0 14px}
+  .note{background:var(--light); border-left:3px solid var(--navy); padding:10px 14px; font-size:14.5px; margin:8px 0 14px}
+  .stage{display:inline-block; font-size:12px; font-weight:bold; color:var(--navy); border:1px solid var(--navy); padding:0 6px; margin-right:6px; vertical-align:2px}
+  #zoom{position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; z-index:20; cursor:zoom-out; padding:20px}
+  #zoom img{max-width:100%; max-height:100%; background:#fff}
+  #zoom.on{display:flex}
+  footer{margin-top:30px; border-top:2px solid var(--navy); background:var(--light); font-size:14px}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:18px; padding-bottom:22px}
+  @media (max-width:760px){
+    .keys{grid-template-columns:1fr 1fr} .keys div:nth-child(2){border-right:0}
+    .keys div:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+    .two,.three{grid-template-columns:1fr}
+    h1{font-size:25px}
+    nav{position:static}
+  }
+  figure video{width:100%; height:auto; display:block; border:1px solid var(--rule); background:#000}
+  .phones{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; align-items:start}
+  .phones img{border-radius:10px}
+  @media (max-width:700px){ .phones{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+
+<div class="strip">
+  <div class="wrap">
+    <a href="../index.html">← Bhargab Gogoi · Home</a>
+    <a href="../index.html#projects">All projects</a>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Home</a> › <a href="../index.html#projects">Projects</a> › News story segmentation</div>
+    <h1>Multimodal News Story Segmentation and Retrieval</h1>
+    <p class="meta">Bhargab Gogoi, with Darsana Phukan, Himasree Haloi and Pallab Sonowal · Supervisor: Dr. Pranabjyoti Haloi<br>
+      B.Tech final-year project, Jorhat Engineering College · 2024–25<br>
+      Python · OpenCV · WebRTC VAD · Librosa · Whisper ASR · spaCy NER · BART · MoviePy · Tkinter</p>
+    <div class="actions">
+      <a class="solid" href="https://github.com/bg0710/news-story-segmentation-retrieval" target="_blank" rel="noopener">Code on GitHub</a>
+      <a href="https://github.com/bg0710/news-story-segmentation-retrieval/blob/main/docs/News_Story_Segmentation_Technical_Report.pdf" target="_blank" rel="noopener">Technical report (PDF)</a>
+      <a href="#results">Results</a>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#stageA">A · Commercials</a>
+    <a href="#stageB">B · Clips</a>
+    <a href="#stageC">C · Stories</a>
+    <a href="#stageD">D · Index &amp; GUI</a>
+    <a href="#results">Results</a>
+    <a href="#lessons">Lessons</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <p>An hour of TV news is many stories, run together and broken up by commercials. This pipeline turns such a recording into a library of separate, searchable stories. It uses one cue from each channel:</p>
+    <ul>
+      <li><b>Visual:</b> the channel's caption box, to find the commercials.</li>
+      <li><b>Audio:</b> speech pauses, to find where to cut.</li>
+      <li><b>Language:</b> the named entities in each clip's transcript, to decide which clips belong to the same story.</li>
+    </ul>
+    <p>Each story is then summarised, titled and thumbnailed, and a small GUI lets you search the library and play any story.</p>
+    <div class="keys">
+      <div><b>0.83 / 0.86</b><span>commercial removal precision / recall</span></div>
+      <div><b>83.3 %</b><span>stories with a single topic (5 of 6)</span></div>
+      <div><b>0.90</b><span>clip-level merging F1</span></div>
+      <div><b>5</b><span>stages, no training data</span></div>
+    </div>
+    <figure><img src="img/news-seg/pipeline.png" alt="Pipeline" loading="lazy">
+      <figcaption><b>Figure 1.</b> The five stages, with the main parameters and tools.</figcaption></figure>
+  </section>
+
+  <section id="stageA">
+    <h2>A · Commercial removal by the caption box</h2>
+    <p>News channels keep a headline strip or ticker in a fixed place for the whole bulletin; commercials don't. Each frame goes through these steps:</p>
+    <ol>
+      <li>A vertical-edge map is made with a Sobel-x filter, a 5×5 blur and a threshold.</li>
+      <li>Contours in the top band (10–25 % of the height) and the bottom band (75–90 %) become candidate boxes.</li>
+      <li>Each box is snapped to a 10-pixel grid and counted.</li>
+    </ol>
+    <p>The most frequent box over the whole recording is the channel's caption box. A second pass marks a frame as news when that box contains edges. News runs shorter than 60 s are dropped.</p>
+    <figure><img src="img/news-seg/textbox_presence.png" alt="Caption box presence" loading="lazy">
+      <figcaption><b>Figure 2.</b> Caption-box presence across a full recording. Long runs of 1 are news, and the gaps are commercial breaks.</figcaption></figure>
+  </section>
+
+  <section id="stageB">
+    <h2>B · Cutting at speech pauses</h2>
+    <p>WebRTC VAD classifies the audio (16 kHz, 30 ms frames), and every pause of at least 0.3 s is a candidate cut. Anchors also pause within a story, so a pause alone isn't enough. A cut is kept only if two things are true:</p>
+    <ul>
+      <li>the picture changes inside the clip it closes (mean grey-level change above 20 between frames 1 s apart, ignoring the caption bands);</li>
+      <li>the clip is at least 10 s long.</li>
+    </ul>
+    <figure><img src="img/news-seg/audio_pauses.png" alt="Audio with detected pauses" loading="lazy">
+      <figcaption><b>Figure 3.</b> A 14-minute news segment, with the detected pauses in red. It was cut into 24 clips.</figcaption></figure>
+  </section>
+
+  <section id="stageC">
+    <h2>C · Merging clips into stories</h2>
+    <p>Whisper (<code>base.en</code>) transcribes each clip, and spaCy pulls out its people, organisations, places and events. The clips are then read in order:</p>
+    <ul>
+      <li>A clip that shares an entity with the current story joins it.</li>
+      <li>A clip with no entities at all is a hard cut.</li>
+      <li>A clip that shares nothing ends the story only if <b>none of the next five clips</b> shares anything either. This look-ahead bridges short off-topic shots such as a studio hand-over or a reporter's sign-off.</li>
+    </ul>
+    <figure><img src="img/news-seg/merge_log.png" alt="Merge log" loading="lazy">
+      <figcaption><b>Figure 4.</b> The merge log: each clip, the clip it joined, and the entities they share. Rows marked "None (hard cut)" end a story.</figcaption></figure>
+  </section>
+
+  <section id="stageD">
+    <h2>D · Titles, index and search GUI</h2>
+    <p>BART (<code>bart-large-cnn</code>) summarises each story, and the start of the summary becomes the filename, for example <code style="word-break:break-all">vijay_malaya_who_owes_banks_9000_crore.mp4</code>. The middle frame becomes the thumbnail, and title, summary and entities go into a CSV index. The Tkinter browser searches that index by any word and plays the story.</p>
+    <div class="two">
+      <figure><img src="img/news-seg/gui_search_vijay.jpg" alt="GUI story list" loading="lazy"><figcaption><b>Figure 5.</b> The story list: title, thumbnail, summary, play.</figcaption></figure>
+      <figure><img src="img/news-seg/gui_search_poll.jpg" alt="GUI search for poll" loading="lazy"><figcaption><b>Figure 6.</b> Searching for "poll".</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>The system was tested on hour-long recordings of Indian national English news channels, captured with a TV tuner card.</p>
+    <div class="scroll"><table>
+      <tr><th>Test</th><th>Data</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+      <tr><td>Commercial removal (news = positive)</td><td>8 recordings: 51 news and 52 ad segments</td><td class="n">44</td><td class="n">9</td><td class="n">7</td><td class="n">0.83</td><td class="n">0.86</td><td class="n">0.85</td></tr>
+      <tr><td>Story merging, clip level</td><td>Recording 1: 7 stories</td><td class="n">74</td><td class="n">10</td><td class="n">7</td><td class="n">0.88</td><td class="n">0.91</td><td class="n">0.90</td></tr>
+    </table></div>
+    <ul>
+      <li><b>Story level:</b> 6 stories were produced against 7 in the ground truth, and <b>5 of the 6 contain a single topic</b>. The one failure joined two stories that ran in parallel.</li>
+      <li><b>Segmentation:</b> 43 minutes of news (7 segments) became 86 clips, averaging 30 s each.</li>
+      <li><b>GUI:</b> all features worked as intended, and the library of a one-hour recording loads in under 3 s.</li>
+    </ul>
+    <p class="note">Rewriting the project for this page, I recomputed every score from the raw counts. The merging row of the original thesis table had arithmetic slips (precision 88.88, recall 0.86, F1 0.92); the correct values are shown above. Three of the segmentation table's average clip lengths are also corrected in the report.</p>
+  </section>
+
+  <section id="lessons">
+    <h2>Lessons</h2>
+    <ul>
+      <li><b>ASR spells names inconsistently.</b> Whisper wrote <em>vijay malaya</em>, <em>malia</em>, <em>mahalya</em> and <em>mahalaya</em> for the same person (Figure 4). The story still held together, because neighbouring clips also shared <em>formula one</em> or <em>kingfisher airlines</em>, and the look-ahead covered the clips that shared none. Fuzzy matching or sentence embeddings would remove that fragility.</li>
+      <li><b>Shared entities aren't shared topics.</b> Two parallel stories that both mention <em>India</em> merged. Topic embeddings, or the on-screen headline text, could separate them.</li>
+      <li><b>The cheap visual cue does most of the work.</b> One stable caption box, found with no training data, separates news from commercials at 0.83 precision. It fails on advertisements that carry their own lower-third text.</li>
+      <li><b>Code for others:</b> for the repository I refactored the five scripts into command-line stages with every threshold exposed. I also added model-free tests: a synthetic broadcast for commercial removal, plus checks of the cut and merge rules.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>Bhargab Gogoi</strong> · M.Tech – Smart Electric Grid, NIT Warangal · <a href="mailto:gogoibhargab77@gmail.com">gogoibhargab77@gmail.com</a></div>
+    <div><a href="../index.html#projects">← Back to projects</a></div>
+  </div>
+</footer>
+
+<div id="zoom" aria-hidden="true"><img alt=""></div>
+<script>
+  {
+    const z = document.getElementById('zoom'), zi = z.querySelector('img');
+    document.querySelectorAll('figure img').forEach(im => im.addEventListener('click', () => {
+      zi.src = im.src; zi.alt = im.alt; z.classList.add('on');
+    }));
+    z.addEventListener('click', () => z.classList.remove('on'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') z.classList.remove('on'); });
+  }
+</script>
+</body>
+</html>
