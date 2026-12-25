@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alcohol Detection &amp; Machine Safety Interlock (8051) | Bhargab Gogoi</title>
+<meta name="description" content="8051 (AT89C51) safety interlock: an MQ-3 alcohol sensor stops a DC motor through an L293D, with buzzer and LCD alerts. Embedded C, Keil, Proteus, and a scripted s51 simulator check.">
+<style>
+  :root{ color-scheme: light; --ink:#222; --muted:#555; --rule:#d0d0d0; --navy:#1f3b63; --light:#f3f5f8; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:50px}
+  body{margin:0; background:#fff; color:var(--ink); font:15.5px/1.65 Arial, Helvetica, sans-serif}
+  a{color:var(--navy)} a:hover{text-decoration:none}
+  .wrap{max-width:980px; margin:0 auto; padding:0 24px}
+  .strip{background:var(--navy); color:#fff; font-size:13px}
+  .strip .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 20px; padding-top:7px; padding-bottom:7px}
+  .strip a{color:#fff; text-decoration:none} .strip a:hover{text-decoration:underline}
+  header{padding:28px 0 18px; border-bottom:1px solid var(--rule)}
+  .crumb{font-size:13px; color:var(--muted); margin-bottom:10px}
+  h1{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:30px; line-height:1.25; margin:0 0 10px; color:var(--navy)}
+  .meta{color:var(--muted); margin:0 0 14px}
+  .actions a{display:inline-block; margin:0 8px 8px 0; padding:6px 14px; border:1px solid var(--navy); font-size:14px; text-decoration:none}
+  .actions a.solid{background:var(--navy); color:#fff}
+  .actions a:hover{background:var(--light)} .actions a.solid:hover{background:#2b4f82}
+  nav{position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--rule)}
+  nav .wrap{display:flex; flex-wrap:wrap}
+  nav a{padding:9px 11px; font-size:14px; text-decoration:none; color:var(--ink)}
+  nav a:hover{background:var(--light); color:var(--navy)}
+  section{padding:24px 0 6px}
+  h2{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:22px; color:var(--navy); margin:0 0 12px; padding-bottom:6px; border-bottom:1px solid var(--rule)}
+  h3{font-size:16px; margin:18px 0 6px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px} li{margin:4px 0}
+  .keys{display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--rule); margin:4px 0 14px}
+  .keys div{padding:12px 14px; border-right:1px solid var(--rule)}
+  .keys div:last-child{border-right:0}
+  .keys b{display:block; font-family:Georgia, serif; font-weight:normal; font-size:23px; color:var(--navy); line-height:1.2}
+  .keys span{font-size:13px; color:var(--muted)}
+  figure{margin:16px 0 20px; text-align:center}
+  figure img{max-width:100%; height:auto; border:1px solid var(--rule); cursor:zoom-in}
+  figcaption{font-size:13.5px; color:var(--muted); margin-top:6px; text-align:left}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start}
+  .two figure{margin:8px 0}
+  .three{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start}
+  .three figure{margin:8px 0}
+  table{width:100%; border-collapse:collapse; margin:4px 0 14px; font-size:14px}
+  th,td{border:1px solid var(--rule); padding:7px 9px; text-align:left; vertical-align:top}
+  th{background:var(--light)}
+  td.n{text-align:right; white-space:nowrap}
+  tr.ok td{background:#f1f8f1} tr.bad td{background:#fbf0f0}
+  .scroll{overflow-x:auto}
+  .eq{font-family:Georgia, serif; font-size:16px; text-align:center; margin:10px 0 14px}
+  .note{background:var(--light); border-left:3px solid var(--navy); padding:10px 14px; font-size:14.5px; margin:8px 0 14px}
+  .stage{display:inline-block; font-size:12px; font-weight:bold; color:var(--navy); border:1px solid var(--navy); padding:0 6px; margin-right:6px; vertical-align:2px}
+  #zoom{position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; z-index:20; cursor:zoom-out; padding:20px}
+  #zoom img{max-width:100%; max-height:100%; background:#fff}
+  #zoom.on{display:flex}
+  footer{margin-top:30px; border-top:2px solid var(--navy); background:var(--light); font-size:14px}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:18px; padding-bottom:22px}
+  @media (max-width:760px){
+    .keys{grid-template-columns:1fr 1fr} .keys div:nth-child(2){border-right:0}
+    .keys div:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+    .two,.three{grid-template-columns:1fr}
+    h1{font-size:25px}
+    nav{position:static}
+  }
+  figure video{width:100%; height:auto; display:block; border:1px solid var(--rule); background:#000}
+  .phones{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; align-items:start}
+  .phones img{border-radius:10px}
+  @media (max-width:700px){ .phones{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+
+<div class="strip">
+  <div class="wrap">
+    <a href="../index.html">← Bhargab Gogoi · Home</a>
+    <a href="../index.html#projects">All projects</a>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Home</a> › <a href="../index.html#projects">Projects</a> › Alcohol interlock</div>
+    <h1>Alcohol Detection and Machine Safety Interlock on an 8051</h1>
+    <p class="meta">Bhargab Gogoi · B.Tech mini-project, Jorhat Engineering College<br>
+      AT89C51 (8051) · Embedded C · Keil µVision · Proteus · MQ-3 · L293D · 16×2 LCD · SDCC / s51 simulator</p>
+    <div class="actions">
+      <a class="solid" href="https://github.com/bg0710/alcohol-detection-machine-safety-interlock" target="_blank" rel="noopener">Code on GitHub</a>
+      <a href="https://github.com/bg0710/alcohol-detection-machine-safety-interlock/blob/main/docs/Alcohol_Interlock_Technical_Report.pdf" target="_blank" rel="noopener">Technical report (PDF)</a>
+      <a href="#verify">Simulator check</a>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#circuit">Circuit</a>
+    <a href="#firmware">Firmware</a>
+    <a href="#verify">Verification</a>
+    <a href="#improve">Improvements</a>
+    <a href="#takeaways">Takeaways</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <p>The machine, here a DC motor, may run only while an MQ-3 sensor reports alcohol-free air. An AT89C51 reads the sensor's digital output. It drives the motor through an L293D H-bridge, sounds a buzzer and shows the state on a 16×2 LCD. If alcohol is sensed, the motor stops, the buzzer sounds and the LCD reads <em>Alcohol Detected</em>. When the air clears, the motor runs again and the LCD reads <em>Alcohol Free</em>.</p>
+    <div class="keys">
+      <div><b>2</b><span>states: run / trip</span></div>
+      <div><b>393 B</b><span>code (SDCC build), 4 KB flash</span></div>
+      <div><b>1.89 s</b><span>sensor re-read period</span></div>
+      <div><b>PASS</b><span>scripted simulator test</span></div>
+    </div>
+    <div class="two">
+      <figure><img src="img/alcohol-interlock/block-diagram.png" alt="Block diagram" loading="lazy">
+        <figcaption><b>Figure 1.</b> Block diagram: each 8051 port serves one function.</figcaption></figure>
+      <figure><img src="img/alcohol-interlock/flowchart.png" alt="Flowchart" loading="lazy">
+        <figcaption><b>Figure 2.</b> Control flow of the main loop.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="circuit">
+    <h2>Circuit</h2>
+    <figure><img src="img/alcohol-interlock/schematic.png" alt="Proteus schematic" loading="lazy">
+      <figcaption><b>Figure 3.</b> Proteus schematic: AT89C51 with crystal and RC reset, MQ-3 sensor (logic test pin to force either state), LM016L LCD, buzzer, and L293D driving the DC motor.</figcaption></figure>
+    <div class="scroll"><table>
+      <tr><th>8051 pin</th><th>Connected to</th></tr>
+      <tr><td>P2.0</td><td>MQ-3 digital output (1 = alcohol)</td></tr>
+      <tr><td>P3.0, P3.1</td><td>L293D IN1, IN2. OUT1/OUT2 drive the motor; EN1 is tied high.</td></tr>
+      <tr><td>P0.0</td><td>Buzzer</td></tr>
+      <tr><td>P1.0–P1.7</td><td>LCD D0–D7 (8-bit mode)</td></tr>
+      <tr><td>P2.5, P2.6, P2.7</td><td>LCD RS, RW, E</td></tr>
+    </table></div>
+  </section>
+
+  <section id="firmware">
+    <h2>Firmware</h2>
+    <p>The firmware is about 100 lines of Embedded C written in Keil µVision. Small helper functions write an LCD command, write a character and print a string. Two more set the H-bridge: <code>motorRun()</code> sets IN1 = 1 and IN2 = 0, and <code>motorStop()</code> sets both to 0. After setting up the LCD (8-bit, display on, clear), the main loop:</p>
+    <ol>
+      <li>reads P2.0;</li>
+      <li>sets the motor and buzzer pins for that state;</li>
+      <li>rewrites line 1 of the LCD, padded to 16 characters so that each message fully overwrites the other.</li>
+    </ol>
+  </section>
+
+  <section id="verify">
+    <h2>Verification</h2>
+    <p>The circuit was built and tested in Proteus with the Keil hex. To make the check repeatable without Keil or Proteus, I also compiled the same source with the free SDCC compiler and wrote a Python test that drives the s51 8051 simulator at 11.0592 MHz. The only changes to the source are mechanical: the header name and the <code>sbit</code> pin lines. The test forces the sensor pin, captures every character sent to the LCD, and reads the motor and buzzer pins.</p>
+    <div class="scroll"><table>
+      <tr><th>P2.0</th><th>LCD line 1</th><th>P3.0</th><th>P3.1</th><th>Motor</th><th>Buzzer</th></tr>
+      <tr class="ok"><td>0</td><td><code>Alcohol Free</code></td><td>1</td><td>0</td><td>runs</td><td>off</td></tr>
+      <tr class="bad"><td>1</td><td><code>Alcohol Detected</code></td><td>0</td><td>0</td><td>stops</td><td>on</td></tr>
+    </table></div>
+    <figure><img src="img/alcohol-interlock/timing.png" alt="Simulated timing" loading="lazy">
+      <figcaption><b>Figure 4.</b> s51 simulation. Alcohol appears at 2.97 s and the motor stops 0.98 s later. The air clears at 6.91 s and the motor restarts 0.81 s later.</figcaption></figure>
+    <p>The logic is correct in both states. The test also exposed a weakness. The sensor is read only once per pass of the loop, and one pass takes <b>1.887 s</b>, almost all of it in busy-wait delays (about 57 ms each, two per LCD character). The machine can therefore keep running for up to about 1.9 s after alcohol appears.</p>
+    <p>The trace also shows the power-on behaviour. 8051 ports reset high, so the buzzer is on for the first 0.17 s and both L293D inputs are high. Both inputs high brakes the motor, so it stays still until the firmware sets the ports.</p>
+    <p class="note">Keil generates different code from SDCC, so the exact delay on the Keil build will differ. The cause, blocking LCD delays between sensor reads, is the same in both.</p>
+  </section>
+
+  <section id="improve">
+    <h2>Improvements</h2>
+    <ul>
+      <li><b>React in milliseconds:</b> shorten the LCD delays (the HD44780 needs ~40 µs per character), or time them with Timer 0. Check the sensor between characters and rewrite the LCD only when the state changes.</li>
+      <li><b>Keep faults safe:</b> Port 2's internal pull-ups make a broken sensor wire read as 1, so the machine stops. That is the safe direction. Many MQ-3 boards pull their output <em>low</em> on detection, so if the logic is inverted for such a board, add a pull-down or a sensor-presence check.</li>
+      <li><b>Latch the trip:</b> require a deliberate reset instead of restarting as soon as the reading clears.</li>
+      <li><b>Measure, don't just compare:</b> read the MQ-3's analog output through an ADC, with a calibrated threshold, hysteresis and a warm-up period.</li>
+      <li><b>Real actuation:</b> use a rated contactor or safety relay with isolation in place of the L293D.</li>
+    </ul>
+  </section>
+
+  <section id="takeaways">
+    <h2>Takeaways</h2>
+    <ul>
+      <li>Port-level interfacing of a sensor, an H-bridge, a buzzer and a character LCD on an 8051, in Embedded C.</li>
+      <li>Simulating the full circuit in Proteus, then verifying the firmware independently with a scripted instruction-level simulation.</li>
+      <li>A timing measurement can reveal a safety-relevant delay that a simple functional check would miss.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>Bhargab Gogoi</strong> · M.Tech – Smart Electric Grid, NIT Warangal · <a href="mailto:gogoibhargab77@gmail.com">gogoibhargab77@gmail.com</a></div>
+    <div><a href="../index.html#projects">← Back to projects</a></div>
+  </div>
+</footer>
+
+<div id="zoom" aria-hidden="true"><img alt=""></div>
+<script>
+  {
+    const z = document.getElementById('zoom'), zi = z.querySelector('img');
+    document.querySelectorAll('figure img').forEach(im => im.addEventListener('click', () => {
+      zi.src = im.src; zi.alt = im.alt; z.classList.add('on');
+    }));
+    z.addEventListener('click', () => z.classList.remove('on'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') z.classList.remove('on'); });
+  }
+</script>
+</body>
+</html>
