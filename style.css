@@ -80,3 +80,7 @@
   .figgrid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
   @media (max-width:640px){ .figgrid{grid-template-columns:1fr} .detail h1{font-size:25px} }
   .plinks{font-size:13.5px; margin-left:6px} .plinks a{margin-right:6px}
+
+  .hl{display:flex; flex-wrap:wrap; border:1px solid var(--rule); background:var(--light); margin:12px 0 14px}
+  .hl div{flex:1 1 200px; padding:9px 13px; font-size:13.5px; color:var(--muted); line-height:1.4}
+  .hl b{display:block; color:var(--navy); font-family:Georgia,"Times New Roman",serif; font-size:18px; font-weight:normal; margin-bottom:2px}
