@@ -143,13 +143,14 @@
     <h3>Embedded Systems</h3>
     <ol class="projects" start="6">
       <li>
-        <span class="ptitle">Interactive Embedded Smart Display Prototype (Dokira)</span><br>
-        <span class="ptools">ESP32-S3, C/C++, GC9A01 TFT, IMU, LittleFS, PlatformIO</span>
+        <span class="ptitle">Dokira: ESP32-S3 Desk Companion with a Phone App</span><br>
+        <span class="ptools">ESP32-S3, C/C++, GC9A01 round TFT (SPI), MPU6050 IMU (I²C), FreeRTOS, LittleFS, Wi-Fi web server</span>
         <ul>
-          <li>ESP32-S3 prototype with a 240×240 GC9A01 round TFT display and an IMU for motion-responsive interaction.</li>
-          <li>Animated facial expressions with flicker-free full-sprite DMA rendering over SPI; flash-based frame storage and playback using LittleFS.</li>
+          <li>Animated eyes on a 240×240 round display with flicker-free full-frame sprite rendering; reacts to shake (angry), spin (dizzy), tilt (looks toward it) and stillness (falls asleep) using the MPU6050.</li>
+          <li>Five modes (Normal, Music, Love, Motivation focus timer, Clock), single-button gestures, GIF playback from a 12.9 MB custom flash partition.</li>
+          <li>Phone web app served by the ESP32 itself (22-endpoint REST API, own access point, captive portal, mDNS) with a live mirror of the face; streaming iCal parser on a second-core FreeRTOS task syncs calendar reminders.</li>
         </ul>
-        <div class="plinks"><a href="https://github.com/bg0710/Interactive-Embedded-Smart-Display" target="_blank" rel="noopener">[Code]</a></div>
+        <div class="plinks"><a class="btn-details" href="projects/dokira.html">View details →</a></div>
       </li>
       <li>
         <span class="ptitle">Alcohol Detection-Based Automatic System Shutdown</span><br>

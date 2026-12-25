@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dokira: ESP32-S3 Desk Companion with a Phone App | Bhargab Gogoi</title>
+<meta name="description" content="Dokira: an animated desk companion on ESP32-S3 with a round GC9A01 display and MPU6050 motion sensing, five modes, GIF playback from flash, calendar reminders and a phone web app served by the device.">
+<style>
+  :root{ color-scheme: light; --ink:#222; --muted:#555; --rule:#d0d0d0; --navy:#1f3b63; --light:#f3f5f8; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:50px}
+  body{margin:0; background:#fff; color:var(--ink); font:15.5px/1.65 Arial, Helvetica, sans-serif}
+  a{color:var(--navy)} a:hover{text-decoration:none}
+  .wrap{max-width:980px; margin:0 auto; padding:0 24px}
+  .strip{background:var(--navy); color:#fff; font-size:13px}
+  .strip .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 20px; padding-top:7px; padding-bottom:7px}
+  .strip a{color:#fff; text-decoration:none} .strip a:hover{text-decoration:underline}
+  header{padding:28px 0 18px; border-bottom:1px solid var(--rule)}
+  .crumb{font-size:13px; color:var(--muted); margin-bottom:10px}
+  h1{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:30px; line-height:1.25; margin:0 0 10px; color:var(--navy)}
+  .meta{color:var(--muted); margin:0 0 14px}
+  .actions a{display:inline-block; margin:0 8px 8px 0; padding:6px 14px; border:1px solid var(--navy); font-size:14px; text-decoration:none}
+  .actions a.solid{background:var(--navy); color:#fff}
+  .actions a:hover{background:var(--light)} .actions a.solid:hover{background:#2b4f82}
+  nav{position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--rule)}
+  nav .wrap{display:flex; flex-wrap:wrap}
+  nav a{padding:9px 11px; font-size:14px; text-decoration:none; color:var(--ink)}
+  nav a:hover{background:var(--light); color:var(--navy)}
+  section{padding:24px 0 6px}
+  h2{font-family:Georgia, "Times New Roman", serif; font-weight:normal; font-size:22px; color:var(--navy); margin:0 0 12px; padding-bottom:6px; border-bottom:1px solid var(--rule)}
+  h3{font-size:16px; margin:18px 0 6px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px} li{margin:4px 0}
+  .keys{display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--rule); margin:4px 0 14px}
+  .keys div{padding:12px 14px; border-right:1px solid var(--rule)}
+  .keys div:last-child{border-right:0}
+  .keys b{display:block; font-family:Georgia, serif; font-weight:normal; font-size:23px; color:var(--navy); line-height:1.2}
+  .keys span{font-size:13px; color:var(--muted)}
+  figure{margin:16px 0 20px; text-align:center}
+  figure img{max-width:100%; height:auto; border:1px solid var(--rule); cursor:zoom-in}
+  figcaption{font-size:13.5px; color:var(--muted); margin-top:6px; text-align:left}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start}
+  .two figure{margin:8px 0}
+  .three{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start}
+  .three figure{margin:8px 0}
+  table{width:100%; border-collapse:collapse; margin:4px 0 14px; font-size:14px}
+  th,td{border:1px solid var(--rule); padding:7px 9px; text-align:left; vertical-align:top}
+  th{background:var(--light)}
+  td.n{text-align:right; white-space:nowrap}
+  tr.ok td{background:#f1f8f1} tr.bad td{background:#fbf0f0}
+  .scroll{overflow-x:auto}
+  .eq{font-family:Georgia, serif; font-size:16px; text-align:center; margin:10px 0 14px}
+  .note{background:var(--light); border-left:3px solid var(--navy); padding:10px 14px; font-size:14.5px; margin:8px 0 14px}
+  .stage{display:inline-block; font-size:12px; font-weight:bold; color:var(--navy); border:1px solid var(--navy); padding:0 6px; margin-right:6px; vertical-align:2px}
+  #zoom{position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; z-index:20; cursor:zoom-out; padding:20px}
+  #zoom img{max-width:100%; max-height:100%; background:#fff}
+  #zoom.on{display:flex}
+  footer{margin-top:30px; border-top:2px solid var(--navy); background:var(--light); font-size:14px}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:18px; padding-bottom:22px}
+  @media (max-width:760px){
+    .keys{grid-template-columns:1fr 1fr} .keys div:nth-child(2){border-right:0}
+    .keys div:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+    .two,.three{grid-template-columns:1fr}
+    h1{font-size:25px}
+    nav{position:static}
+  }
+  figure video{width:100%; height:auto; display:block; border:1px solid var(--rule); background:#000}
+  .phones{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; align-items:start}
+  .phones img{border-radius:10px}
+  @media (max-width:700px){ .phones{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+
+<div class="strip">
+  <div class="wrap">
+    <a href="../index.html">← Bhargab Gogoi · Home</a>
+    <a href="../index.html#projects">All projects</a>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="crumb"><a href="../index.html">Home</a> › <a href="../index.html#projects">Projects</a> › Dokira</div>
+    <h1>Dokira: an ESP32-S3 Desk Companion with a Phone App</h1>
+    <p class="meta">Bhargab Gogoi · personal project · 2026<br>
+      ESP32-S3 · C/C++ (Arduino) · GC9A01 round TFT · MPU6050 IMU · LittleFS · Wi-Fi web app</p>
+    <div class="actions">
+      <a class="solid" href="https://github.com/bg0710/Interactive-Embedded-Smart-Display" target="_blank" rel="noopener">Project on GitHub</a>
+      <a href="#motion">Motion reactions</a>
+      <a href="#app">Phone app</a>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#hardware">Hardware</a>
+    <a href="#render">Rendering</a>
+    <a href="#motion">Motion</a>
+    <a href="#modes">Modes</a>
+    <a href="#app">Phone app</a>
+    <a href="#gifs">GIFs &amp; storage</a>
+    <a href="#reminders">Reminders</a>
+    <a href="#takeaways">Takeaways</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <div class="keys">
+      <div><b>~3,200 lines</b><span>of C++ firmware: motion, modes, rendering, Wi-Fi, web API, GIF player, calendar sync</span></div>
+      <div><b>240 × 240</b><span>full-frame sprite (115 KB, 16-bit) redrawn and pushed every frame, so nothing flickers</span></div>
+      <div><b>22 endpoints</b><span>REST API behind a phone web app served by the device itself, with no app store or cloud</span></div>
+      <div><b>12.9 MB</b><span>of flash for user GIFs, from a custom partition table on the 16 MB module</span></div>
+    </div>
+    <p><strong>What it is.</strong> Dokira is a small desk companion: a pair of animated eyes on a 1.28-inch round display, driven by an ESP32-S3. It reacts to how it is handled. Shake it and it gets angry, spin it and it gets dizzy, tilt it and the eyes look that way, and leave it still for a minute and it falls asleep.</p>
+    <p><strong>What it does.</strong> It has five modes (Normal, Music, Love, Motivation and Clock) and plays GIFs you upload. It shows messages and calendar reminders. Everything is controlled from a phone web app that the ESP32 serves over Wi-Fi.</p>
+    <figure><img src="img/dokira/prototype.jpg" alt="Dokira breadboard prototype" loading="lazy"><figcaption><b>Fig. 1.</b> The breadboard prototype: ESP32-S3 module (left), MPU6050 IMU (centre) and the GC9A01 round display (right), plus one push-button.</figcaption></figure>
+    <figure style="max-width:420px;margin-left:auto;margin-right:auto"><video src="img/dokira/idle.mp4" poster="img/dokira/idle.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>Clip 1.</b> Idle: blinking at random intervals and glancing around.</figcaption></figure>
+  </section>
+
+  <section id="hardware">
+    <h2><span class="stage">1</span>Hardware</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Part</th><th>Role</th><th>Connection</th></tr></thead>
+      <tbody>
+        <tr><td>ESP32-S3 WROOM-1 N16R8</td><td>Dual-core controller, Wi-Fi, 16 MB flash</td><td>USB power</td></tr>
+        <tr><td>GC9A01A 1.28″ round TFT, 240 × 240</td><td>The face</td><td>SPI: SCL→36, SDA→35, DC→5, CS→10</td></tr>
+        <tr><td>MPU6050 accelerometer + gyroscope</td><td>Shake, spin, tilt and stillness</td><td>I²C: SDA→8, SCL→9, address 0x68</td></tr>
+        <tr><td>Push-button</td><td>Tap / double / triple / hold gestures</td><td>GPIO 4 to GND, internal pull-up</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <ul>
+      <li><strong>Display pins:</strong> GPIO 35/36 are shared with the module's octal PSRAM, so PSRAM is disabled and the display runs on those pins.</li>
+      <li><strong>Debugging the display:</strong> getting it running meant working through the TFT_eSPI SPI-port and pin configuration.</li>
+    </ul>
+  </section>
+
+  <section id="render">
+    <h2><span class="stage">2</span>Flicker-Free Rendering</h2>
+    <ul>
+      <li><strong>One frame, one transfer.</strong> Every frame is drawn into one full-screen 16-bit sprite in RAM and sent to the display in a single transfer. The first version drew shapes straight to the screen, and the eyes visibly flickered as they were erased and redrawn.</li>
+      <li><strong>Draw order:</strong> background tint, effects (anger lines, smoke puffs, dizzy stars, sweat, Zzz), mode effects, the two eyes, the mouth, then any text banner.</li>
+      <li><strong>Frame timing:</strong> the main loop runs with a 16 ms pause, slowed to 40 ms while asleep.</li>
+    </ul>
+    <p><strong>How the eyes move:</strong></p>
+    <ul>
+      <li>Each eye is an 84 px rounded cyan shape with a highlight and a blue pupil, drawn from code rather than stored images.</li>
+      <li>Openness, pupil position and face offset are all eased toward targets every frame, so movements are smooth rather than jumpy.</li>
+      <li>Blinks come at random intervals, and the eyes glance around while idle.</li>
+      <li>Text uses anti-aliased fonts (Playfair Display, Jost), which I converted from TrueType to TFT_eSPI's smooth-font format with a Python script. The boot logo is stored as an 8-bit alpha mask so it can fade in and out.</li>
+    </ul>
+    <div class="three">
+      <figure><img src="img/dokira/boot_logo.jpg" alt="Boot logo" loading="lazy"><figcaption><b>Fig. 2.</b> Boot logo fading in while the gyro calibrates.</figcaption></figure>
+      <figure><img src="img/dokira/boot_wifi.jpg" alt="Connecting to Wi-Fi at boot" loading="lazy"><figcaption><b>Fig. 3.</b> Boot status: joining the saved Wi-Fi network.</figcaption></figure>
+      <figure><img src="img/dokira/first_boot_time.jpg" alt="Prompt to open the app" loading="lazy"><figcaption><b>Fig. 4.</b> No clock source yet, so it asks you to open the app; the phone sends the time.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="motion">
+    <h2><span class="stage">3</span>Motion Reactions (MPU6050)</h2>
+    <p>The IMU is read directly over I²C, and the gyro bias is calibrated at boot. Each reaction comes from a small, tuned rule:</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Gesture</th><th>Detection rule</th><th>Reaction</th></tr></thead>
+      <tbody>
+        <tr><td>Shake</td><td>3 "jerk" spikes of more than 1.2 g change between samples, within 700 ms</td><td>Angry (held while shaking), then calming</td></tr>
+        <tr><td>Spin</td><td>Gyro magnitude above 300 °/s for 0.7 s continuously (a shake keeps reversing, so it doesn't count)</td><td>Dizzy: rolling eyes, stars, sweat</td></tr>
+        <tr><td>Tilt</td><td>Smoothed gravity direction compared with a "rest" pose captured at boot (samples ignored while it's being jerked)</td><td>Pupils and the whole face shift toward the tilt, the mouth less (parallax)</td></tr>
+        <tr><td>Still for 60 s</td><td>No jerk above 0.15 g and no rotation above 30 °/s</td><td>Sleepy, then asleep with Zzz; moving it wakes it up startled</td></tr>
+        <tr><td>Bobbing to music</td><td>Gentle jerks (0.35–1.2 g) 300–1000 ms apart</td><td>In Music mode the beat locks onto your tempo</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="two">
+      <figure><video src="img/dokira/shake.mp4" poster="img/dokira/shake.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>Clip 2.</b> Shake: Dokira gets angry, then calms down.</figcaption></figure>
+      <figure><video src="img/dokira/dizzy.mp4" poster="img/dokira/dizzy.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>Clip 3.</b> Spin: dizzy stars circle above the eyes.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="modes">
+    <h2><span class="stage">4</span>Five Modes</h2>
+    <p>Reactions work on top of every mode; when a reaction finishes, Dokira returns to the mode it was in.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Mode</th><th>Behaviour</th></tr></thead>
+      <tbody>
+        <tr><td>Normal</td><td>Blinks, looks around, follows tilt, falls asleep when left alone</td></tr>
+        <tr><td>Music</td><td>Groove → Hype → Spin → Chill: an equaliser ring pulses on the rim, notes float up, and the face bounces to a 112 BPM beat or to your bobbing</td></tr>
+        <tr><td>Love</td><td>Dreamy → Heart-eyes → Shy (blush) → Float, with a heartbeat pulse and floating hearts</td></tr>
+        <tr><td>Motivation</td><td>A 25-minute focus ring, a pep-talk line every 30 s, and confetti when the session ends</td></tr>
+        <tr><td>Clock</td><td>Time and date with a seconds ring and the eyes above</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="three">
+      <figure><video src="img/dokira/music.mp4" poster="img/dokira/music.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>Clip 4.</b> Music mode: the equaliser ring around the rim.</figcaption></figure>
+      <figure><video src="img/dokira/happy.mp4" poster="img/dokira/happy.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>Clip 5.</b> Happy idle with a smile.</figcaption></figure>
+      <figure><video src="img/dokira/clock.mp4" poster="img/dokira/clock_poster.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>Clip 6.</b> Clock mode with the seconds ring.</figcaption></figure>
+    </div>
+    <div class="three">
+      <figure><img src="img/dokira/love.jpg" alt="Love mode" loading="lazy"><figcaption><b>Fig. 5.</b> Love: blush and floating hearts.</figcaption></figure>
+      <figure><img src="img/dokira/music_notes.jpg" alt="Music mode notes" loading="lazy"><figcaption><b>Fig. 6.</b> Music: notes drifting up.</figcaption></figure>
+      <figure><img src="img/dokira/focus_timer.jpg" alt="Focus timer" loading="lazy"><figcaption><b>Fig. 7.</b> Motivation: the 25-minute focus ring.</figcaption></figure>
+    </div>
+    <p><strong>The single button</strong> is decoded in firmware with a 25 ms debounce and a 350 ms window between taps:</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Press</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>Tap</td><td>Next mode; also dismisses a reminder or stops a GIF or message</td></tr>
+        <tr><td>Double tap</td><td>Poke (each mode reacts in its own way)</td></tr>
+        <tr><td>Triple tap</td><td>Tilt-to-look on/off (switching it on sets the current pose as "straight")</td></tr>
+        <tr><td>Hold 1.5 s</td><td>Sleep or wake</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="app">
+    <h2><span class="stage">5</span>The Phone App, Served by the ESP32</h2>
+    <p>There is no app-store app and no cloud server. The ESP32 serves a single-page web app at <code>http://dokira.local</code> from its own flash, and a phone can add it to its home screen so it opens like an app.</p>
+    <ul>
+      <li><strong>Networking:</strong> the ESP32 joins your Wi-Fi and also runs its own access point, so the app works without a router. A DNS server redirects every lookup to the app, so phones that join Dokira's network get the page popped up automatically. mDNS provides the <code>dokira.local</code> name.</li>
+      <li><strong>First-time setup:</strong> with no saved network, Dokira starts a setup network ("Dokira-Setup") where you scan for and pick your Wi-Fi. Holding the button at power-up re-enters setup.</li>
+      <li><strong>API:</strong> 22 HTTP endpoints using JSON (ArduinoJson): status, mode, reactions, text messages, GIF list/play/stop/delete/upload, config, upcoming events, sync, reminders, time, and Wi-Fi scan/save.</li>
+      <li><strong>Live mirror:</strong> the app's home screen polls the status every 3 s and redraws Dokira's current face as SVG, so you can see what the device is showing.</li>
+      <li><strong>Clock source:</strong> the phone sends its time and time zone each time the app opens, so the clock and reminders work even without internet.</li>
+    </ul>
+    <div class="phones">
+      <figure><img src="img/dokira/app_home.jpg" alt="App home screen" loading="lazy"><figcaption><b>Fig. 8.</b> Home: the live mirror, modes, reactions and messages.</figcaption></figure>
+      <figure><img src="img/dokira/app_gifs.jpg" alt="App GIF library" loading="lazy"><figcaption><b>Fig. 9.</b> GIF library with flash usage.</figcaption></figure>
+      <figure><img src="img/dokira/app_reminders.jpg" alt="App reminders" loading="lazy"><figcaption><b>Fig. 10.</b> Calendars and reminders.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="gifs">
+    <h2><span class="stage">6</span>GIFs and Flash Storage</h2>
+    <div class="two">
+      <figure><img src="img/dokira/gif_playback.jpg" alt="A user GIF playing on Dokira" loading="lazy"><figcaption><b>Fig. 11.</b> A GIF uploaded from the phone, playing full-screen.</figcaption></figure>
+      <div>
+        <ul>
+          <li><strong>Custom partition table:</strong> 3 MB for firmware, about 12.9 MB of LittleFS for GIFs and settings, plus NVS for Wi-Fi credentials.</li>
+          <li><strong>Upload:</strong> GIFs are streamed to flash in chunks. Before uploading, the app reads the GIF header in the browser to check its size against the screen and the free space.</li>
+          <li><strong>Playback:</strong> GIFs are decoded frame by frame with the AnimatedGIF library straight into the sprite. Larger GIFs are centred and cropped.</li>
+          <li><strong>Built-in GIFs:</strong> four GIFs ship inside the firmware. A Python script draws them and gives each one a shared 48-colour palette to keep them small.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="reminders">
+    <h2><span class="stage">7</span>Calendar Reminders</h2>
+    <ul>
+      <li><strong>Calendars:</strong> Dokira follows up to 5 calendars (Google, iCloud or Outlook private iCal links) and up to 24 reminders of your own.</li>
+      <li><strong>When it fires:</strong> it shows a heads-up before each event and rings again at the start time. A tap dismisses it.</li>
+      <li><strong>A streaming iCal parser:</strong> calendar files can be far larger than the ESP32's free RAM, so the parser reads the file as it downloads, line by line, instead of loading it whole. It handles:
+        <ul>
+          <li>folded lines and all-day events;</li>
+          <li>repeating events (daily, weekly by day, monthly, yearly, with interval/count/until);</li>
+          <li>excluded dates, moved occurrences and cancelled events.</li>
+        </ul>
+        It keeps only the next 48 hours of events.</li>
+      <li><strong>Without freezing the face:</strong> sync runs as a FreeRTOS task pinned to the second core, every 15 minutes, with a mutex guarding the shared event list, so the animation never stalls during a slow download.</li>
+    </ul>
+  </section>
+
+  <section id="takeaways">
+    <h2>Takeaways</h2>
+    <ul>
+      <li><strong>Rendering:</strong> double-buffering through a full-frame sprite is what makes small-MCU animation look smooth. Fixing the flicker was a memory and bus problem, not a drawing problem.</li>
+      <li><strong>Sensing:</strong> reliable gestures came from simple, tunable rules (spike counts, sustained rate, gravity versus a rest pose), plus guards so one gesture doesn't trigger another.</li>
+      <li><strong>Firmware architecture:</strong> a web server, captive DNS, mDNS, a GIF decoder and an iCal parser run alongside a 16 ms animation loop, kept responsive by splitting work across both cores.</li>
+    </ul>
+    <p><strong>Next steps:</strong></p>
+    <ul>
+      <li>a custom PCB and 3D-printed enclosure</li>
+      <li>battery power with deep sleep</li>
+      <li>BLE control as an option</li>
+      <li>measuring and optimising the frame rate</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>Bhargab Gogoi</strong> · M.Tech – Smart Electric Grid, NIT Warangal · <a href="mailto:gogoibhargab77@gmail.com">gogoibhargab77@gmail.com</a></div>
+    <div><a href="../index.html#projects">← Back to projects</a></div>
+  </div>
+</footer>
+
+<div id="zoom" aria-hidden="true"><img alt=""></div>
+<script>
+  {
+    const z = document.getElementById('zoom'), zi = z.querySelector('img');
+    document.querySelectorAll('figure img').forEach(im => im.addEventListener('click', () => {
+      zi.src = im.src; zi.alt = im.alt; z.classList.add('on');
+    }));
+    z.addEventListener('click', () => z.classList.remove('on'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') z.classList.remove('on'); });
+  }
+</script>
+</body>
+</html>
