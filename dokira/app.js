@@ -4,8 +4,7 @@
 // "post": answers go straight to the form (only works on a site that allows it, not on claude.ai).
 // form: the form's address up to and including /d/e/.../ ; ids: its entry numbers, in question order.
 const ASK = { mode: "post", form: "https://docs.google.com/forms/d/e/1FAIpQLScPztcXvprHiQSKPmf6ev6uNMD3lgrHtI-ZkKsF5rGfMt0o6Q/", ids: { name: "2019786030", use: "1700286336", change: "1014796064", next: "1232001365", show: "1953176491" } };
-// The form only takes an option spelled exactly as it is there, and only one use. Change these if the form changes.
-const SPELL = { "Focus timer": "Focus timer," };
+// The form only takes options spelled exactly as they are there, so change USES and QS whenever the form changes.
 if (/claude/.test(location.hostname) || window.claude) ASK.mode = "open"; // claude.ai blocks sending to other sites
 
 const $ = id => document.getElementById(id), still = matchMedia("(prefers-reduced-motion: reduce)").matches, host = $("gl");
@@ -176,13 +175,13 @@ const QS = ["What is your name, if you want to share it?", "What would you use D
 const DO = { copy: "Copy my answers", open: "Send my answers", post: "Send my answers" };
 let sending = false, sentOK = false;
 const answers = () => ({ name: U.who.trim(), use: U.uses, change: U.change.trim(), next: U.next.trim(), show: U.okay });
-const missing = q => q === 1 ? !U.uses.length ? "Pick one to go on." : U.uses.includes("Other") && !U.other.trim() ? "Tell me what else, or pick another one." : "" : q === 4 && !U.okay ? "Pick Yes or No to finish." : "";
+const missing = q => q === 1 ? !U.uses.length ? "Pick at least one to go on." : U.uses.includes("Other") && !U.other.trim() ? "Tell me what else, or untick Other." : "" : q === 4 && !U.okay ? "Pick Yes or No to finish." : "";
 const plain = () => { const a = answers(); return ["My answers about Dokira", a.name && "Name: " + a.name, "I would use it for: " + a.use.map(u => u === "Other" ? U.other.trim() : u).join(", "), a.change && "I would change or add: " + a.change, a.next && "Next character or theme: " + a.next, a.show && "You can show this on the page: " + a.show].filter(Boolean).join("\n"); };
-function fields(extra) { const p = new URLSearchParams(extra), a = answers(); for (const k in ASK.ids) for (const v of [].concat(a[k])) if (v === "Other" && k === "use") { p.append("entry." + ASK.ids[k], "__other_option__"); p.append(`entry.${ASK.ids[k]}.other_option_response`, U.other.trim()); } else if (v) p.append("entry." + ASK.ids[k], k === "use" && SPELL[v] || v); return p; }
+function fields(extra) { const p = new URLSearchParams(extra), a = answers(); for (const k in ASK.ids) for (const v of [].concat(a[k])) if (v === "Other" && k === "use") { p.append("entry." + ASK.ids[k], "__other_option__"); p.append(`entry.${ASK.ids[k]}.other_option_response`, U.other.trim()); } else if (v) p.append("entry." + ASK.ids[k], v); return p; }
 function quiz() {
   const q = U.q, last = q === END; [...document.querySelectorAll(".q")].forEach((e, i) => { e.hidden = i !== q; });
   $("qn").textContent = last ? "" : `Question ${q + 1} of ${END}${MUST[q] ? "" : ", optional"}`; $("qt").textContent = !last ? QS[q] : sentOK ? "Thank you. That really helps." : "Here is what you said";
-  pills($("uses"), USES.map(u => [u, u]), k => U.uses.includes(k), k => { U.uses = U.uses.includes(k) ? [] : [k]; $("sent").textContent = ""; quiz(); if (k === "Other" && U.uses.includes(k)) $("other").focus(); });
+  pills($("uses"), USES.map(u => [u, u]), k => U.uses.includes(k), k => { U.uses = U.uses.includes(k) ? U.uses.filter(x => x !== k) : [...U.uses, k]; $("sent").textContent = ""; quiz(); if (k === "Other" && U.uses.includes(k)) $("other").focus(); });
   const oth = $("other"); oth.hidden = !U.uses.includes("Other"); if (oth.value !== U.other) oth.value = U.other; if ($("who").value !== U.who) $("who").value = U.who;
   pills($("okay"), [["Yes", "Yes"], ["No", "No"]], k => U.okay === k, k => { U.okay = U.okay === k ? "" : k; quiz(); });
   if ($("change").value !== U.change) $("change").value = U.change; if ($("next3").value !== U.next) $("next3").value = U.next;
