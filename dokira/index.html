@@ -97,8 +97,8 @@ figcaption{text-align:center;font-weight:500;margin-top:12px}
 #quiz #qn{margin:0 0 6px;color:var(--dim);font-size:16px}
 #quiz h3{font-size:clamp(21px,2vw,26px);line-height:1.25;color:#fff;margin:0 0 18px;outline:0}
 .q{width:100%}.q[hidden]{display:none}
-#change,#next3{display:block;width:100%;border-radius:16px;border:1.5px solid var(--line);background:#2b2421;padding:14px 16px;line-height:1.5}
-#change{min-height:132px;resize:vertical}#next3{height:56px}#change::placeholder,#next3::placeholder{color:#a89b96}
+#change,#next3,#who,#other{display:block;width:100%;border-radius:16px;border:1.5px solid var(--line);background:#2b2421;padding:14px 16px;line-height:1.5}
+#change{min-height:132px;resize:vertical}#next3,#who,#other{height:56px}#other{margin-top:12px}#change::placeholder,#next3::placeholder,#who::placeholder,#other::placeholder{color:#a89b96}
 #quiz #thanks{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .qnav{display:flex;gap:10px;align-items:center;margin-top:22px}.qnav .pill{min-height:52px;padding:0 22px}
 .send{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:99px;background:var(--stage);color:var(--ink);font-weight:600;text-decoration:none;transition:background-color .5s}
@@ -165,10 +165,11 @@ footer{background:var(--ink);color:var(--dim);padding:0 max(20px,3vw) 36px;font-
 </div></section>
 
 <section class="band ask" id="ask"><div class="in">
-  <div><h2>Got a minute for Dokira?</h2><p>I am still designing it, so your answers can change what I build next. There are four short questions, and you can skip any of them.</p></div>
+  <div><h2>Got a minute for Dokira?</h2><p>I am still designing it, so your answers can change what I build next. There are five short questions, and only two of them need an answer.</p></div>
   <form id="quiz" novalidate>
     <p id="qn"></p><h3 id="qt" tabindex="-1"></h3>
-    <div class="q"><div class="row" id="uses" role="group" aria-labelledby="qt"></div></div>
+    <div class="q"><input id="who" maxlength="60" autocomplete="off" aria-labelledby="qt" placeholder="Your name or nickname"></div>
+    <div class="q"><div class="row" id="uses" role="group" aria-labelledby="qt"></div><input id="other" maxlength="120" autocomplete="off" aria-label="Other use" placeholder="Tell me what else" hidden></div>
     <div class="q"><textarea id="change" maxlength="1000" aria-labelledby="qt" placeholder="Smaller, louder, a new mood, anything"></textarea></div>
     <div class="q"><input id="next3" maxlength="120" autocomplete="off" aria-labelledby="qt" placeholder="A penguin, exam week, my dog"></div>
     <div class="q"><div class="row" id="okay" role="group" aria-labelledby="qt"></div></div>

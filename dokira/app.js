@@ -1,9 +1,12 @@
 "use strict";
 {
-// Where the four answers go. mode "copy": the visitor copies them. "open": the form opens already filled in, and the visitor submits it there.
+// Where the answers go. mode "copy": the visitor copies them. "open": the form opens already filled in, and the visitor submits it there.
 // "post": answers go straight to the form (only works on a site that allows it, not on claude.ai).
 // form: the form's address up to and including /d/e/.../ ; ids: its entry numbers, in question order.
-const ASK = { mode: "copy", form: "", ids: { use: "", change: "", next: "", show: "" } };
+const ASK = { mode: "post", form: "https://docs.google.com/forms/d/e/1FAIpQLScPztcXvprHiQSKPmf6ev6uNMD3lgrHtI-ZkKsF5rGfMt0o6Q/", ids: { name: "2019786030", use: "1700286336", change: "1014796064", next: "1232001365", show: "1953176491" } };
+// The form only takes an option spelled exactly as it is there, and only one use. Change these if the form changes.
+const SPELL = { "Focus timer": "Focus timer," };
+if (/claude/.test(location.hostname) || window.claude) ASK.mode = "open"; // claude.ai blocks sending to other sites
 
 const $ = id => document.getElementById(id), still = matchMedia("(prefers-reduced-motion: reduce)").matches, host = $("gl");
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
@@ -24,8 +27,8 @@ const PARTS = {
   clip: ["Clip", "Holds on to a bag strap or a hoodie."], stand: ["Desk stand", "Leans it back a little so it looks up at you."]
 };
 const ORDER = ["front", "display", "buttons", "pcb", "battery", "back", "screws", "clip", "stand"];
-const WAYS = [["stand", "Stand"], ["loop", "Keychain"], ["clip", "Clip"]], USES = ["Desk company", "Focus timer", "Clock", "Reminders", "Keychain", "Gift"];
-const U = { tab: "play", found: [], name: "", uses: [], change: "", next: "", okay: "", q: 0, part: "pcb", woke: false, app: null };
+const WAYS = [["stand", "Stand"], ["loop", "Keychain"], ["clip", "Clip"]], USES = ["Desk company", "Focus timer", "Clock", "Reminders", "Keychain", "Gift", "Hoodie clip", "Other"];
+const U = { tab: "play", found: [], name: "", uses: [], who: "", other: "", change: "", next: "", okay: "", q: 0, part: "pcb", woke: false, app: null };
 const TABS = ["play", "app", "make", "inside"], P = {}; // P is filled by phone.js
 
 // ---------- renderer ----------
@@ -168,27 +171,30 @@ for (const t of TABS) { $("t-" + t).onclick = () => tab(t); $("t-" + t).onkeydow
 $("pull").oninput = e => { V.ET = e.target.value / 100; }; $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
 $("name").oninput = e => { U.name = e.target.value.trim(); ui(); };
 
-// ---------- four questions ----------
-const QS = ["What would you use Dokira for?", "What would you change or add?", "Which character or theme should come next?", "Can I show your answer on this page?"], END = QS.length;
+// ---------- the questions, worded like the form ----------
+const QS = ["What is your name, if you want to share it?", "What would you use Dokira for?", "What would you change or add?", "Which character or theme do you want next?", "Can I show your answer on the Dokira page?"], MUST = [0, 1, 0, 0, 1], END = QS.length;
 const DO = { copy: "Copy my answers", open: "Send my answers", post: "Send my answers" };
 let sending = false, sentOK = false;
-const answers = () => ({ use: U.uses, change: U.change.trim(), next: U.next.trim(), show: U.okay }), empty = () => !U.uses.length && !U.change.trim() && !U.next.trim();
-const plain = () => { const a = answers(); return ["My answers about Dokira", a.use.length && "I would use it for: " + a.use.join(", "), a.change && "I would change or add: " + a.change, a.next && "Next character or theme: " + a.next, a.show && "You can show this on the page: " + a.show].filter(Boolean).join("\n"); };
-function fields(extra) { const p = new URLSearchParams(extra), a = answers(); for (const k in ASK.ids) for (const v of [].concat(a[k])) if (v) p.append("entry." + ASK.ids[k], v); return p; }
+const answers = () => ({ name: U.who.trim(), use: U.uses, change: U.change.trim(), next: U.next.trim(), show: U.okay });
+const missing = q => q === 1 ? !U.uses.length ? "Pick one to go on." : U.uses.includes("Other") && !U.other.trim() ? "Tell me what else, or pick another one." : "" : q === 4 && !U.okay ? "Pick Yes or No to finish." : "";
+const plain = () => { const a = answers(); return ["My answers about Dokira", a.name && "Name: " + a.name, "I would use it for: " + a.use.map(u => u === "Other" ? U.other.trim() : u).join(", "), a.change && "I would change or add: " + a.change, a.next && "Next character or theme: " + a.next, a.show && "You can show this on the page: " + a.show].filter(Boolean).join("\n"); };
+function fields(extra) { const p = new URLSearchParams(extra), a = answers(); for (const k in ASK.ids) for (const v of [].concat(a[k])) if (v === "Other" && k === "use") { p.append("entry." + ASK.ids[k], "__other_option__"); p.append(`entry.${ASK.ids[k]}.other_option_response`, U.other.trim()); } else if (v) p.append("entry." + ASK.ids[k], k === "use" && SPELL[v] || v); return p; }
 function quiz() {
   const q = U.q, last = q === END; [...document.querySelectorAll(".q")].forEach((e, i) => { e.hidden = i !== q; });
-  $("qn").textContent = last ? "" : `Question ${q + 1} of ${END}`; $("qt").textContent = !last ? QS[q] : sentOK ? "Thank you. That really helps." : empty() ? "Nothing to send yet" : "Here is what you said";
-  pills($("uses"), USES.map(u => [u, u]), k => U.uses.includes(k), k => { U.uses = U.uses.includes(k) ? U.uses.filter(x => x !== k) : [...U.uses, k]; quiz(); });
+  $("qn").textContent = last ? "" : `Question ${q + 1} of ${END}${MUST[q] ? "" : ", optional"}`; $("qt").textContent = !last ? QS[q] : sentOK ? "Thank you. That really helps." : "Here is what you said";
+  pills($("uses"), USES.map(u => [u, u]), k => U.uses.includes(k), k => { U.uses = U.uses.includes(k) ? [] : [k]; $("sent").textContent = ""; quiz(); if (k === "Other" && U.uses.includes(k)) $("other").focus(); });
+  const oth = $("other"); oth.hidden = !U.uses.includes("Other"); if (oth.value !== U.other) oth.value = U.other; if ($("who").value !== U.who) $("who").value = U.who;
   pills($("okay"), [["Yes", "Yes"], ["No", "No"]], k => U.okay === k, k => { U.okay = U.okay === k ? "" : k; quiz(); });
   if ($("change").value !== U.change) $("change").value = U.change; if ($("next3").value !== U.next) $("next3").value = U.next;
-  $("thanks").textContent = !last ? "" : sentOK ? "Now go and give it one more poke." : empty() ? "Go back and answer any one of the questions." : plain().split("\n").slice(1).join("\n") + (ASK.mode === "copy" ? "\n\nThis page does not save your answers. Copy them, then paste them in a reply or message where you found this link." : ASK.mode === "open" ? "\n\nYour answers open in a new tab, already filled in. Press Submit there to send them." : "");
-  $("qback").hidden = !q || sentOK; $("send").hidden = last && (empty() || sentOK); $("send").disabled = sending; $("send").textContent = last ? sending ? "Sending" : DO[ASK.mode] : q === END - 1 ? "Finish" : "Next";
+  $("thanks").textContent = !last ? "" : sentOK ? "Now go and give it one more poke." : plain().split("\n").slice(1).join("\n") + (ASK.mode === "copy" ? "\n\nThis page does not save your answers. Copy them, then paste them in a reply or message where you found this link." : ASK.mode === "open" ? "\n\nYour answers open in a new tab, already filled in. Press Submit there to send them." : "");
+  $("qback").hidden = !q || sentOK; $("send").hidden = last && sentOK; $("send").disabled = sending; $("send").textContent = last ? sending ? "Sending" : DO[ASK.mode] : q === END - 1 ? "Finish" : "Next";
 }
 function go(d) { U.q = clamp(U.q + d, 0, END); $("sent").textContent = ""; quiz(); $("qt").focus({ preventScroll: true }); }
 function copy(done) { const t = plain(), ok = () => { $("sent").textContent = done; }, old = () => { const b = el("textarea"); b.value = t; b.style.cssText = "position:fixed;top:0;opacity:0"; document.body.appendChild(b); b.select(); let y = false; try { y = document.execCommand("copy"); } catch (e) {} b.remove(); if (y) ok(); else $("sent").textContent = "Copying is blocked here. Press and hold your answers above to copy them."; }; try { navigator.clipboard.writeText(t).then(ok, old); } catch (e) { old(); } }
+$("who").oninput = e => { U.who = e.target.value; }; $("other").oninput = e => { U.other = e.target.value; };
 $("qback").onclick = () => go(-1); $("change").oninput = e => { U.change = e.target.value; }; $("next3").oninput = e => { U.next = e.target.value; };
 $("quiz").onsubmit = async e => {
-  e.preventDefault(); if (sending || sentOK) return; if (U.q < END) return go(1); if (empty()) return;
+  e.preventDefault(); if (sending || sentOK) return; if (U.q < END) { const m = missing(U.q); if (m) { $("sent").textContent = m; return; } return go(1); }
   if (ASK.mode === "copy") return copy("Copied. Now paste it where you found this link.");
   if (ASK.mode === "open") { window.open(ASK.form + "viewform?" + fields({ usp: "pp_url" }), "_blank", "noopener"); $("sent").textContent = "Press Submit in the new tab to finish."; return; }
   sending = true; $("sent").textContent = ""; quiz();
